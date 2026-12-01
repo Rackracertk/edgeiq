@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import './App.css'
 
-const sports = ['NBA', 'NFL', 'MLB', 'NHL', 'NCAAB', 'Soccer', 'UFC'] as const
+const sports = ['NBA', 'NFL', 'MLB', 'NHL', 'WNBA', 'NCAAF', 'NCAAB', 'Soccer', 'Tennis', 'UFC'] as const
 type LiveSport = 'NBA' | 'NFL'
 type Player = { id: number; name: string; team: string; sport: LiveSport; stat: string; current: number; pregame: number | null; live: number | null; elapsed: number; minutes: number; fouls: string; injury: string }
 const statOptions: Record<LiveSport, string[]> = {
@@ -11,6 +11,39 @@ const statOptions: Record<LiveSport, string[]> = {
 const fullGameMinutes: Record<LiveSport, number> = { NBA: 48, NFL: 60 }
 const format = (n: number) => Number.isFinite(n) ? n.toFixed(1).replace(/\.0$/, '') : '—'
 const parseOptional = (value: string) => value.trim() === '' ? null : Number(value)
+
+
+const researchSections = ['Overview','Injury Report','Player News','Starting Lineups','Depth Charts','Player Stats','Game Center','Projections'] as const
+const leaguePaths: Record<string,string> = {NBA:'nba',NFL:'nfl',MLB:'mlb',NHL:'nhl',WNBA:'wnba',NCAAF:'college-football',NCAAB:'mens-college-basketball',Soccer:'soccer',Tennis:'tennis',UFC:'mma'}
+function ResearchCenter({sport,onHalftime}:{sport:string;onHalftime:()=>void}) {
+ const [section,setSection]=useState<typeof researchSections[number]>('Overview')
+ const [query,setQuery]=useState('')
+ const [logs,setLogs]=useState('')
+ const [reference,setReference]=useState('')
+ const base='https://www.espn.com/'+leaguePaths[sport]
+ const sources=[
+ {name:'Injury Report',desc:'Availability, injuries and return information at the source.',url:sport==='NBA'?'https://official.nba.com/':sport==='NFL'?'https://www.nfl.com/injuries/':['MLB','NHL','WNBA'].includes(sport)?base+'/injuries':base},
+ {name:'Player News',desc:'Recent player and team developments.',url:base},
+ {name:'Starting Lineups',desc:'Review starters and team updates at the source.',url:sport==='NBA'?'https://www.rotowire.com/basketball/nba-lineups.php':sport==='MLB'?'https://www.rotowire.com/baseball/daily-lineups.php':base},
+ {name:'Depth Charts',desc:'Explore team rosters and roles.',url:['NBA','NFL','MLB','NHL'].includes(sport)?base+'/depth':base},
+ {name:'Player Stats',desc:'Season statistics and manual game-log summaries.',url:base+'/stats'},
+ {name:'Game Center',desc:'Scores, schedules and game details.',url:base+'/scoreboard'},
+ {name:'Projections',desc:'Explore historical statistics; no predictive model connected.',url:base+'/stats'}
+ ] as const
+ const visible=sources.filter(x=>(section==='Overview'||x.name===section)&&(x.name+' '+x.desc).toLowerCase().includes(query.toLowerCase().trim()))
+ const values=logs.trim()?logs.trim().split(/[\s,;]+/).map(Number):[]
+ const valid=values.length>0&&values.every(x=>Number.isFinite(x)&&x>=0)
+ const line=Number(reference)
+ return <section className="research-layout">
+ <style>{'.research-layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:20px;margin-top:24px}.research-sidebar{background:#10271f;border:1px solid #345647;border-radius:14px;padding:14px;align-self:start}.research-sidebar button{display:block;width:100%;text-align:left;padding:12px;border:0;border-radius:8px;color:#d9e7df;background:transparent;cursor:pointer;margin:3px 0}.research-sidebar button.active{background:#e8c54b;color:#10271f;font-weight:800}.research-banner{background:#112e24;border:1px solid #345647;border-radius:14px;padding:24px}.research-banner h2{margin:8px 0;font-size:30px}.research-banner p{color:#c6d9cd}.research-search{width:100%;background:#10251e;border:1px solid #345647;border-radius:8px;padding:13px;color:white;margin-top:16px}.research-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}.research-tile{background:#142c24;border:1px solid #345647;border-radius:12px;padding:18px}.research-tile h3{margin:8px 0}.research-tile p{color:#b6cbbf;line-height:1.5}.research-tile a{color:#f0d26c;display:block;margin:12px 0}.research-tile button{background:transparent;border:1px solid #547461;border-radius:7px;color:#d9e7df;padding:8px 12px;cursor:pointer}@media(max-width:720px){.research-layout{grid-template-columns:1fr}.research-sidebar{display:flex;flex-wrap:wrap;gap:4px}.research-sidebar p{width:100%}.research-sidebar button{width:auto}.research-grid{grid-template-columns:1fr}}'}</style>
+ <aside className="research-sidebar"><p className="edge-eyebrow">RESEARCH MENU</p>{researchSections.map(x=><button key={x} className={x===section?'active':''} onClick={()=>{setSection(x);setQuery('')}}>{x}</button>)}<button onClick={onHalftime}>Halftime Edge →</button></aside>
+ <div><div className="research-banner"><p className="edge-eyebrow">{sport} / {section.toUpperCase()}</p><h2>{section==='Overview'?sport+' Research Center':section}</h2><p>Explore external research sources and manual analysis tools.</p><span className="edge-status">External sources · no live feed connected</span></div>
+ {section==='Overview'&&<input className="research-search" aria-label="Search research tools" placeholder="Search research tools…" value={query} onChange={e=>setQuery(e.target.value)}/>}
+ <div className="research-grid">{visible.map(x=><article className="research-tile" key={x.name}><p className="edge-eyebrow">RESEARCH SOURCE</p><h3>{x.name}</h3><p>{x.desc}</p><a href={x.url} target="_blank" rel="noopener noreferrer">Open external source ↗</a>{section==='Overview'&&<button onClick={()=>{setSection(x.name);setQuery('')}}>Explore section →</button>}</article>)}</div>
+ {visible.length===0&&<p>No matching research tools.</p>}
+ {(section==='Player Stats'||section==='Projections')&&<article className="edge-panel"><h2>Game log explorer</h2><p>Enter verified results, newest first. Descriptive statistics only.</p><div className="edge-form"><label>Game results<input value={logs} onChange={e=>setLogs(e.target.value)} placeholder="Comma-separated results"/></label><label>Optional reference value<input type="number" min="0" step="any" value={reference} onChange={e=>setReference(e.target.value)}/></label></div>{logs.trim()&&!valid&&<p role="alert">Enter nonnegative numeric results only.</p>}{valid&&<div className="edge-metrics">{[5,10,20].map(n=>{const v=values.slice(0,n);return <div key={n}><small>Last {v.length} (up to {n})</small><strong>{format(v.reduce((a,b)=>a+b,0)/v.length)}</strong><small>Average{reference.trim()&&Number.isFinite(line)&&line>=0?' · '+v.filter(x=>x>=line).length+'/'+v.length+' at or above reference':''}</small></div>})}</div>}</article>}
+ <p className="edge-fine">External websites may have access restrictions. EDGEIQ does not reproduce or automatically verify their data. No live injuries, lineups, odds or projections are displayed as connected feeds.</p></div></section>
+}
 
 function App() {
   const [sport, setSport] = useState('NBA')
@@ -67,7 +100,7 @@ function App() {
         <div className="edge-tabs" aria-label="Choose sport">
           {sports.map(item => <button key={item} className={sport === item ? 'selected' : ''} onClick={() => setSport(item)}>{item}</button>)}
         </div>
-        <section className="edge-panel"><p className="edge-eyebrow">{sport} ANALYTICS</p><h2>{sport} Research Center</h2><p>Player statistics, matchup ratings, projections, and trends will appear here once data sources are connected.</p><p className="edge-note">Dashboard preview — live data not connected yet.</p></section>
+        <ResearchCenter key={sport} sport={sport} onHalftime={()=>setTab('halftime')}/>
       </> : <>
         <section className="edge-panel">
           <div className="edge-heading"><div><p className="edge-eyebrow">HALFTIME EDGE · 2H RESEARCH</p><h2>Live Prop Tracker</h2></div><span className="edge-status">Manual tracking</span></div>
