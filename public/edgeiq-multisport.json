@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-01T13:33:14.374Z",
+  "generatedAt": "2026-12-02T00:11:35.577Z",
   "oddsStatus": "NOT_CONFIGURED",
   "methodology": "Displayed team form is observed completed-game history, not a predictive win rate. Bookmaker markets are displayed only with owner-authorized The Odds API access; no synthetic prop lines. Market-implied/no-vig percentages are not model-calibrated probabilities or guaranteed outcomes.",
   "researchWindow": "ESPN public completed scoreboards in the preceding 20 days. Fewer than 5 samples are labeled as such.",
@@ -13,7 +13,7 @@
           "games": [],
           "completedSamples": 0,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:09.486Z"
+          "updatedAt": "2026-12-02T00:11:31.333Z"
         }
       ]
     },
@@ -23,289 +23,6 @@
         {
           "league": "NHL",
           "games": [
-            {
-              "id": "401892831",
-              "league": "NHL",
-              "time": "2026-12-02T00:00Z",
-              "home": {
-                "id": "5",
-                "name": "Detroit Red Wings",
-                "short": "DET",
-                "score": 0
-              },
-              "away": {
-                "id": "3",
-                "name": "Calgary Flames",
-                "short": "CGY",
-                "score": 0
-              },
-              "form": {
-                "home": {
-                  "games": 5,
-                  "wins": 2,
-                  "draws": 0,
-                  "losses": 3,
-                  "scoredAvg": 2.4,
-                  "concededAvg": 2.2,
-                  "results": [
-                    "L",
-                    "W",
-                    "W",
-                    "L",
-                    "L"
-                  ]
-                },
-                "away": {
-                  "games": 5,
-                  "wins": 1,
-                  "draws": 0,
-                  "losses": 4,
-                  "scoredAvg": 2.6,
-                  "concededAvg": 3,
-                  "results": [
-                    "L",
-                    "L",
-                    "W",
-                    "L",
-                    "L"
-                  ]
-                },
-                "context": {
-                  "daysSinceLastGame": {
-                    "home": 3,
-                    "away": 3
-                  },
-                  "homeVenue": {
-                    "games": 4,
-                    "wins": 1,
-                    "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 2.5,
-                    "concededAvg": 2.75,
-                    "results": [
-                      "L",
-                      "W",
-                      "L",
-                      "L"
-                    ]
-                  },
-                  "awayVenue": {
-                    "games": 5,
-                    "wins": 2,
-                    "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 3,
-                    "concededAvg": 2.6,
-                    "results": [
-                      "L",
-                      "L",
-                      "W",
-                      "L",
-                      "W"
-                    ]
-                  },
-                  "headToHead": {
-                    "games": 0,
-                    "homeWins": 0,
-                    "awayWins": 0,
-                    "draws": 0,
-                    "avgCombinedScore": null,
-                    "latest": null
-                  }
-                }
-              },
-              "markets": [],
-              "marketSource": "No authenticated sportsbook snapshot",
-              "source": "ESPN public scoreboard (unofficial)"
-            },
-            {
-              "id": "401892833",
-              "league": "NHL",
-              "time": "2026-12-02T00:00Z",
-              "home": {
-                "id": "12",
-                "name": "New York Islanders",
-                "short": "NYI",
-                "score": 0
-              },
-              "away": {
-                "id": "26",
-                "name": "Florida Panthers",
-                "short": "FLA",
-                "score": 0
-              },
-              "form": {
-                "home": {
-                  "games": 5,
-                  "wins": 3,
-                  "draws": 0,
-                  "losses": 2,
-                  "scoredAvg": 2.2,
-                  "concededAvg": 2.4,
-                  "results": [
-                    "W",
-                    "L",
-                    "W",
-                    "L",
-                    "W"
-                  ]
-                },
-                "away": {
-                  "games": 5,
-                  "wins": 3,
-                  "draws": 0,
-                  "losses": 2,
-                  "scoredAvg": 3,
-                  "concededAvg": 3,
-                  "results": [
-                    "L",
-                    "W",
-                    "W",
-                    "W",
-                    "L"
-                  ]
-                },
-                "context": {
-                  "daysSinceLastGame": {
-                    "home": 2,
-                    "away": 3
-                  },
-                  "homeVenue": {
-                    "games": 4,
-                    "wins": 2,
-                    "draws": 0,
-                    "losses": 2,
-                    "scoredAvg": 2.75,
-                    "concededAvg": 2.5,
-                    "results": [
-                      "L",
-                      "W",
-                      "L",
-                      "W"
-                    ]
-                  },
-                  "awayVenue": {
-                    "games": 3,
-                    "wins": 2,
-                    "draws": 0,
-                    "losses": 1,
-                    "scoredAvg": 2.67,
-                    "concededAvg": 1.67,
-                    "results": [
-                      "W",
-                      "L",
-                      "W"
-                    ]
-                  },
-                  "headToHead": {
-                    "games": 0,
-                    "homeWins": 0,
-                    "awayWins": 0,
-                    "draws": 0,
-                    "avgCombinedScore": null,
-                    "latest": null
-                  }
-                }
-              },
-              "markets": [],
-              "marketSource": "No authenticated sportsbook snapshot",
-              "source": "ESPN public scoreboard (unofficial)"
-            },
-            {
-              "id": "401892834",
-              "league": "NHL",
-              "time": "2026-12-02T00:00Z",
-              "home": {
-                "id": "23",
-                "name": "Washington Capitals",
-                "short": "WSH",
-                "score": 0
-              },
-              "away": {
-                "id": "22",
-                "name": "Vancouver Canucks",
-                "short": "VAN",
-                "score": 0
-              },
-              "form": {
-                "home": {
-                  "games": 5,
-                  "wins": 2,
-                  "draws": 0,
-                  "losses": 3,
-                  "scoredAvg": 4.2,
-                  "concededAvg": 4,
-                  "results": [
-                    "W",
-                    "L",
-                    "W",
-                    "L",
-                    "L"
-                  ]
-                },
-                "away": {
-                  "games": 5,
-                  "wins": 1,
-                  "draws": 0,
-                  "losses": 4,
-                  "scoredAvg": 2.6,
-                  "concededAvg": 4.6,
-                  "results": [
-                    "L",
-                    "L",
-                    "L",
-                    "L",
-                    "W"
-                  ]
-                },
-                "context": {
-                  "daysSinceLastGame": {
-                    "home": 3,
-                    "away": 2
-                  },
-                  "homeVenue": {
-                    "games": 4,
-                    "wins": 1,
-                    "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 4,
-                    "concededAvg": 4.75,
-                    "results": [
-                      "L",
-                      "W",
-                      "L",
-                      "L"
-                    ]
-                  },
-                  "awayVenue": {
-                    "games": 5,
-                    "wins": 1,
-                    "draws": 0,
-                    "losses": 4,
-                    "scoredAvg": 2,
-                    "concededAvg": 4.2,
-                    "results": [
-                      "L",
-                      "L",
-                      "L",
-                      "L",
-                      "W"
-                    ]
-                  },
-                  "headToHead": {
-                    "games": 0,
-                    "homeWins": 0,
-                    "awayWins": 0,
-                    "draws": 0,
-                    "avgCombinedScore": null,
-                    "latest": null
-                  }
-                }
-              },
-              "markets": [],
-              "marketSource": "No authenticated sportsbook snapshot",
-              "source": "ESPN public scoreboard (unofficial)"
-            },
             {
               "id": "401892832",
               "league": "NHL",
@@ -548,16 +265,15 @@
                     "away": 4
                   },
                   "homeVenue": {
-                    "games": 3,
-                    "wins": 1,
+                    "games": 2,
+                    "wins": 0,
                     "draws": 0,
                     "losses": 2,
-                    "scoredAvg": 2.67,
-                    "concededAvg": 3.67,
+                    "scoredAvg": 2.5,
+                    "concededAvg": 4.5,
                     "results": [
                       "L",
-                      "L",
-                      "W"
+                      "L"
                     ]
                   },
                   "awayVenue": {
@@ -736,17 +452,16 @@
                     "away": 2
                   },
                   "homeVenue": {
-                    "games": 5,
+                    "games": 4,
                     "wins": 2,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 4,
-                    "concededAvg": 3.2,
+                    "losses": 2,
+                    "scoredAvg": 4.5,
+                    "concededAvg": 3,
                     "results": [
                       "L",
                       "W",
                       "W",
-                      "L",
                       "L"
                     ]
                   },
@@ -937,14 +652,13 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 3,
-                    "wins": 3,
+                    "games": 2,
+                    "wins": 2,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 4.33,
-                    "concededAvg": 1.67,
+                    "scoredAvg": 2.5,
+                    "concededAvg": 1,
                     "results": [
-                      "W",
                       "W",
                       "W"
                     ]
@@ -1031,17 +745,16 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 4,
-                    "wins": 2,
+                    "games": 3,
+                    "wins": 1,
                     "draws": 0,
                     "losses": 2,
                     "scoredAvg": 3,
-                    "concededAvg": 2.5,
+                    "concededAvg": 2.67,
                     "results": [
                       "W",
                       "L",
-                      "L",
-                      "W"
+                      "L"
                     ]
                   },
                   "headToHead": {
@@ -1882,14 +1595,13 @@
                     "away": 6
                   },
                   "homeVenue": {
-                    "games": 3,
+                    "games": 2,
                     "wins": 0,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 1.67,
-                    "concededAvg": 3.67,
+                    "losses": 2,
+                    "scoredAvg": 2,
+                    "concededAvg": 4,
                     "results": [
-                      "L",
                       "L",
                       "L"
                     ]
@@ -1976,16 +1688,15 @@
                     "away": 5
                   },
                   "homeVenue": {
-                    "games": 3,
-                    "wins": 1,
+                    "games": 2,
+                    "wins": 0,
                     "draws": 0,
                     "losses": 2,
-                    "scoredAvg": 2.67,
-                    "concededAvg": 3.67,
+                    "scoredAvg": 2.5,
+                    "concededAvg": 4.5,
                     "results": [
                       "L",
-                      "L",
-                      "W"
+                      "L"
                     ]
                   },
                   "awayVenue": {
@@ -2178,33 +1889,26 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 5,
+                    "games": 4,
                     "wins": 2,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 3.8,
-                    "concededAvg": 4.8,
+                    "losses": 2,
+                    "scoredAvg": 4,
+                    "concededAvg": 4.75,
                     "results": [
                       "L",
                       "W",
                       "W",
-                      "L",
                       "L"
                     ]
                   },
                   "headToHead": {
-                    "games": 1,
-                    "homeWins": 1,
+                    "games": 0,
+                    "homeWins": 0,
                     "awayWins": 0,
                     "draws": 0,
-                    "avgCombinedScore": 8,
-                    "latest": {
-                      "time": "2026-11-12T02:30Z",
-                      "homeTeam": "Vegas Golden Knights",
-                      "homeScore": 5,
-                      "awayTeam": "Utah Mammoth",
-                      "awayScore": 3
-                    }
+                    "avgCombinedScore": null,
+                    "latest": null
                   }
                 }
               },
@@ -2641,17 +2345,16 @@
                     "away": 6
                   },
                   "homeVenue": {
-                    "games": 5,
+                    "games": 4,
                     "wins": 2,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 4,
-                    "concededAvg": 3.2,
+                    "losses": 2,
+                    "scoredAvg": 4.5,
+                    "concededAvg": 3,
                     "results": [
                       "L",
                       "W",
                       "W",
-                      "L",
                       "L"
                     ]
                   },
@@ -3121,14 +2824,13 @@
                     "away": 6
                   },
                   "homeVenue": {
-                    "games": 3,
+                    "games": 2,
                     "wins": 0,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 1.67,
-                    "concededAvg": 3.67,
+                    "losses": 2,
+                    "scoredAvg": 2,
+                    "concededAvg": 4,
                     "results": [
-                      "L",
                       "L",
                       "L"
                     ]
@@ -3228,14 +2930,13 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 3,
-                    "wins": 3,
+                    "games": 2,
+                    "wins": 2,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 4.33,
-                    "concededAvg": 1.67,
+                    "scoredAvg": 2.5,
+                    "concededAvg": 1,
                     "results": [
-                      "W",
                       "W",
                       "W"
                     ]
@@ -3710,17 +3411,16 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 5,
+                    "games": 4,
                     "wins": 2,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 3.8,
-                    "concededAvg": 4.8,
+                    "losses": 2,
+                    "scoredAvg": 4,
+                    "concededAvg": 4.75,
                     "results": [
                       "L",
                       "W",
                       "W",
-                      "L",
                       "L"
                     ]
                   },
@@ -3911,18 +3611,12 @@
                     ]
                   },
                   "headToHead": {
-                    "games": 1,
-                    "homeWins": 1,
+                    "games": 0,
+                    "homeWins": 0,
                     "awayWins": 0,
                     "draws": 0,
-                    "avgCombinedScore": 5,
-                    "latest": {
-                      "time": "2026-11-12T03:00Z",
-                      "homeTeam": "San Jose Sharks",
-                      "homeScore": 2,
-                      "awayTeam": "Pittsburgh Penguins",
-                      "awayScore": 3
-                    }
+                    "avgCombinedScore": null,
+                    "latest": null
                   }
                 }
               },
@@ -4269,17 +3963,16 @@
                     "away": 6
                   },
                   "homeVenue": {
-                    "games": 5,
+                    "games": 4,
                     "wins": 2,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 4,
-                    "concededAvg": 3.2,
+                    "losses": 2,
+                    "scoredAvg": 4.5,
+                    "concededAvg": 3,
                     "results": [
                       "L",
                       "W",
                       "W",
-                      "L",
                       "L"
                     ]
                   },
@@ -5142,16 +4835,15 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 4,
-                    "wins": 2,
+                    "games": 3,
+                    "wins": 1,
                     "draws": 0,
                     "losses": 2,
-                    "scoredAvg": 2.5,
-                    "concededAvg": 2.25,
+                    "scoredAvg": 2.33,
+                    "concededAvg": 2.67,
                     "results": [
                       "L",
                       "L",
-                      "W",
                       "W"
                     ]
                   },
@@ -5514,14 +5206,13 @@
                     "away": 8
                   },
                   "homeVenue": {
-                    "games": 3,
+                    "games": 2,
                     "wins": 0,
                     "draws": 0,
-                    "losses": 3,
-                    "scoredAvg": 1.67,
-                    "concededAvg": 3.67,
+                    "losses": 2,
+                    "scoredAvg": 2,
+                    "concededAvg": 4,
                     "results": [
-                      "L",
                       "L",
                       "L"
                     ]
@@ -6083,16 +5774,15 @@
                     "away": 11
                   },
                   "homeVenue": {
-                    "games": 3,
+                    "games": 2,
                     "wins": 1,
                     "draws": 0,
-                    "losses": 2,
-                    "scoredAvg": 3.67,
-                    "concededAvg": 5,
+                    "losses": 1,
+                    "scoredAvg": 4,
+                    "concededAvg": 3.5,
                     "results": [
                       "L",
-                      "W",
-                      "L"
+                      "W"
                     ]
                   },
                   "awayVenue": {
@@ -6471,17 +6161,16 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 4,
-                    "wins": 2,
+                    "games": 3,
+                    "wins": 1,
                     "draws": 0,
                     "losses": 2,
                     "scoredAvg": 3,
-                    "concededAvg": 2.5,
+                    "concededAvg": 2.67,
                     "results": [
                       "W",
                       "L",
-                      "L",
-                      "W"
+                      "L"
                     ]
                   },
                   "headToHead": {
@@ -7077,11 +6766,294 @@
               "markets": [],
               "marketSource": "No authenticated sportsbook snapshot",
               "source": "ESPN public scoreboard (unofficial)"
+            },
+            {
+              "id": "401892905",
+              "league": "NHL",
+              "time": "2026-12-12T00:00Z",
+              "home": {
+                "id": "5",
+                "name": "Detroit Red Wings",
+                "short": "DET",
+                "score": 0
+              },
+              "away": {
+                "id": "13",
+                "name": "New York Rangers",
+                "short": "NYR",
+                "score": 0
+              },
+              "form": {
+                "home": {
+                  "games": 5,
+                  "wins": 2,
+                  "draws": 0,
+                  "losses": 3,
+                  "scoredAvg": 2.4,
+                  "concededAvg": 2.2,
+                  "results": [
+                    "L",
+                    "W",
+                    "W",
+                    "L",
+                    "L"
+                  ]
+                },
+                "away": {
+                  "games": 5,
+                  "wins": 1,
+                  "draws": 0,
+                  "losses": 4,
+                  "scoredAvg": 1,
+                  "concededAvg": 3.4,
+                  "results": [
+                    "L",
+                    "W",
+                    "L",
+                    "L",
+                    "L"
+                  ]
+                },
+                "context": {
+                  "daysSinceLastGame": {
+                    "home": 13,
+                    "away": 11
+                  },
+                  "homeVenue": {
+                    "games": 4,
+                    "wins": 1,
+                    "draws": 0,
+                    "losses": 3,
+                    "scoredAvg": 2.5,
+                    "concededAvg": 2.75,
+                    "results": [
+                      "L",
+                      "W",
+                      "L",
+                      "L"
+                    ]
+                  },
+                  "awayVenue": {
+                    "games": 3,
+                    "wins": 1,
+                    "draws": 0,
+                    "losses": 2,
+                    "scoredAvg": 2.33,
+                    "concededAvg": 2.67,
+                    "results": [
+                      "L",
+                      "L",
+                      "W"
+                    ]
+                  },
+                  "headToHead": {
+                    "games": 0,
+                    "homeWins": 0,
+                    "awayWins": 0,
+                    "draws": 0,
+                    "avgCombinedScore": null,
+                    "latest": null
+                  }
+                }
+              },
+              "markets": [],
+              "marketSource": "No authenticated sportsbook snapshot",
+              "source": "ESPN public scoreboard (unofficial)"
+            },
+            {
+              "id": "401892906",
+              "league": "NHL",
+              "time": "2026-12-12T00:00Z",
+              "home": {
+                "id": "15",
+                "name": "Philadelphia Flyers",
+                "short": "PHI",
+                "score": 0
+              },
+              "away": {
+                "id": "3",
+                "name": "Calgary Flames",
+                "short": "CGY",
+                "score": 0
+              },
+              "form": {
+                "home": {
+                  "games": 5,
+                  "wins": 2,
+                  "draws": 0,
+                  "losses": 3,
+                  "scoredAvg": 3,
+                  "concededAvg": 3.4,
+                  "results": [
+                    "L",
+                    "L",
+                    "W",
+                    "L",
+                    "W"
+                  ]
+                },
+                "away": {
+                  "games": 5,
+                  "wins": 1,
+                  "draws": 0,
+                  "losses": 4,
+                  "scoredAvg": 2.6,
+                  "concededAvg": 3,
+                  "results": [
+                    "L",
+                    "L",
+                    "W",
+                    "L",
+                    "L"
+                  ]
+                },
+                "context": {
+                  "daysSinceLastGame": {
+                    "home": 10,
+                    "away": 13
+                  },
+                  "homeVenue": {
+                    "games": 4,
+                    "wins": 2,
+                    "draws": 0,
+                    "losses": 2,
+                    "scoredAvg": 3,
+                    "concededAvg": 3,
+                    "results": [
+                      "L",
+                      "W",
+                      "W",
+                      "L"
+                    ]
+                  },
+                  "awayVenue": {
+                    "games": 5,
+                    "wins": 2,
+                    "draws": 0,
+                    "losses": 3,
+                    "scoredAvg": 3,
+                    "concededAvg": 2.6,
+                    "results": [
+                      "L",
+                      "L",
+                      "W",
+                      "L",
+                      "W"
+                    ]
+                  },
+                  "headToHead": {
+                    "games": 0,
+                    "homeWins": 0,
+                    "awayWins": 0,
+                    "draws": 0,
+                    "avgCombinedScore": null,
+                    "latest": null
+                  }
+                }
+              },
+              "markets": [],
+              "marketSource": "No authenticated sportsbook snapshot",
+              "source": "ESPN public scoreboard (unofficial)"
+            },
+            {
+              "id": "401892907",
+              "league": "NHL",
+              "time": "2026-12-12T00:00Z",
+              "home": {
+                "id": "7",
+                "name": "Carolina Hurricanes",
+                "short": "CAR",
+                "score": 0
+              },
+              "away": {
+                "id": "12",
+                "name": "New York Islanders",
+                "short": "NYI",
+                "score": 0
+              },
+              "form": {
+                "home": {
+                  "games": 5,
+                  "wins": 5,
+                  "draws": 0,
+                  "losses": 0,
+                  "scoredAvg": 4.6,
+                  "concededAvg": 1.8,
+                  "results": [
+                    "W",
+                    "W",
+                    "W",
+                    "W",
+                    "W"
+                  ]
+                },
+                "away": {
+                  "games": 5,
+                  "wins": 3,
+                  "draws": 0,
+                  "losses": 2,
+                  "scoredAvg": 2.2,
+                  "concededAvg": 2.4,
+                  "results": [
+                    "W",
+                    "L",
+                    "W",
+                    "L",
+                    "W"
+                  ]
+                },
+                "context": {
+                  "daysSinceLastGame": {
+                    "home": 11,
+                    "away": 12
+                  },
+                  "homeVenue": {
+                    "games": 4,
+                    "wins": 3,
+                    "draws": 0,
+                    "losses": 1,
+                    "scoredAvg": 4,
+                    "concededAvg": 2.25,
+                    "results": [
+                      "W",
+                      "W",
+                      "L",
+                      "W"
+                    ]
+                  },
+                  "awayVenue": {
+                    "games": 5,
+                    "wins": 4,
+                    "draws": 0,
+                    "losses": 1,
+                    "scoredAvg": 3.8,
+                    "concededAvg": 2.2,
+                    "results": [
+                      "W",
+                      "W",
+                      "L",
+                      "W",
+                      "W"
+                    ]
+                  },
+                  "headToHead": {
+                    "games": 0,
+                    "homeWins": 0,
+                    "awayWins": 0,
+                    "draws": 0,
+                    "avgCombinedScore": null,
+                    "latest": null
+                  }
+                }
+              },
+              "markets": [],
+              "marketSource": "No authenticated sportsbook snapshot",
+              "source": "ESPN public scoreboard (unofficial)"
             }
           ],
-          "completedSamples": 143,
+          "completedSamples": 137,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:09.931Z"
+          "updatedAt": "2026-12-02T00:11:31.815Z"
         }
       ]
     },
@@ -7635,27 +7607,25 @@
               },
               "form": {
                 "home": {
-                  "games": 3,
-                  "wins": 3,
+                  "games": 2,
+                  "wins": 2,
                   "draws": 0,
                   "losses": 0,
-                  "scoredAvg": 28.33,
-                  "concededAvg": 12.33,
+                  "scoredAvg": 28.5,
+                  "concededAvg": 15,
                   "results": [
-                    "W",
                     "W",
                     "W"
                   ]
                 },
                 "away": {
-                  "games": 3,
-                  "wins": 3,
+                  "games": 2,
+                  "wins": 2,
                   "draws": 0,
                   "losses": 0,
-                  "scoredAvg": 25.67,
-                  "concededAvg": 10.33,
+                  "scoredAvg": 26.5,
+                  "concededAvg": 15.5,
                   "results": [
-                    "W",
                     "W",
                     "W"
                   ]
@@ -7792,32 +7762,19 @@
               "league": "NCAAF",
               "time": "2026-12-06T01:00Z",
               "home": {
-                "id": "26",
-                "name": "UCLA Bruins",
-                "short": "UCLA",
-                "score": 0
-              },
-              "away": {
                 "id": "84",
                 "name": "Indiana Hoosiers",
                 "short": "IU",
                 "score": 0
               },
+              "away": {
+                "id": "26",
+                "name": "UCLA Bruins",
+                "short": "UCLA",
+                "score": 0
+              },
               "form": {
                 "home": {
-                  "games": 3,
-                  "wins": 1,
-                  "draws": 0,
-                  "losses": 2,
-                  "scoredAvg": 16,
-                  "concededAvg": 25.67,
-                  "results": [
-                    "L",
-                    "L",
-                    "W"
-                  ]
-                },
-                "away": {
                   "games": 3,
                   "wins": 2,
                   "draws": 0,
@@ -7830,6 +7787,19 @@
                     "W"
                   ]
                 },
+                "away": {
+                  "games": 3,
+                  "wins": 1,
+                  "draws": 0,
+                  "losses": 2,
+                  "scoredAvg": 16,
+                  "concededAvg": 25.67,
+                  "results": [
+                    "L",
+                    "L",
+                    "W"
+                  ]
+                },
                 "context": {
                   "daysSinceLastGame": {
                     "home": 7,
@@ -7837,13 +7807,13 @@
                   },
                   "homeVenue": {
                     "games": 2,
-                    "wins": 1,
+                    "wins": 2,
                     "draws": 0,
-                    "losses": 1,
-                    "scoredAvg": 16,
-                    "concededAvg": 29.5,
+                    "losses": 0,
+                    "scoredAvg": 34,
+                    "concededAvg": 13.5,
                     "results": [
-                      "L",
+                      "W",
                       "W"
                     ]
                   },
@@ -7852,8 +7822,8 @@
                     "wins": 0,
                     "draws": 0,
                     "losses": 1,
-                    "scoredAvg": 24,
-                    "concededAvg": 27,
+                    "scoredAvg": 16,
+                    "concededAvg": 18,
                     "results": [
                       "L"
                     ]
@@ -7965,9 +7935,9 @@
               "source": "ESPN public scoreboard (unofficial)"
             }
           ],
-          "completedSamples": 203,
+          "completedSamples": 200,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:10.419Z"
+          "updatedAt": "2026-12-02T00:11:32.163Z"
         }
       ]
     },
@@ -7977,244 +7947,6 @@
         {
           "league": "NCAAB",
           "games": [
-            {
-              "id": "401920683",
-              "league": "NCAAB",
-              "time": "2026-12-01T23:30Z",
-              "home": {
-                "id": "2599",
-                "name": "St. John's Red Storm",
-                "short": "SJU",
-                "score": 0
-              },
-              "away": {
-                "id": "171",
-                "name": "Columbia Lions",
-                "short": "COLU",
-                "score": 0
-              },
-              "form": {
-                "home": {
-                  "games": 5,
-                  "wins": 4,
-                  "draws": 0,
-                  "losses": 1,
-                  "scoredAvg": 91.6,
-                  "concededAvg": 76.2,
-                  "results": [
-                    "W",
-                    "L",
-                    "W",
-                    "W",
-                    "W"
-                  ]
-                },
-                "away": {
-                  "games": 0,
-                  "wins": 0,
-                  "draws": 0,
-                  "losses": 0,
-                  "scoredAvg": null,
-                  "concededAvg": null,
-                  "results": []
-                },
-                "context": {
-                  "daysSinceLastGame": {
-                    "home": 4,
-                    "away": null
-                  },
-                  "homeVenue": {
-                    "games": 5,
-                    "wins": 4,
-                    "draws": 0,
-                    "losses": 1,
-                    "scoredAvg": 91.6,
-                    "concededAvg": 76.2,
-                    "results": [
-                      "W",
-                      "L",
-                      "W",
-                      "W",
-                      "W"
-                    ]
-                  },
-                  "awayVenue": {
-                    "games": 0,
-                    "wins": 0,
-                    "draws": 0,
-                    "losses": 0,
-                    "scoredAvg": null,
-                    "concededAvg": null,
-                    "results": []
-                  },
-                  "headToHead": {
-                    "games": 0,
-                    "homeWins": 0,
-                    "awayWins": 0,
-                    "draws": 0,
-                    "avgCombinedScore": null,
-                    "latest": null
-                  }
-                }
-              },
-              "markets": [],
-              "marketSource": "No authenticated sportsbook snapshot",
-              "source": "ESPN public scoreboard (unofficial)"
-            },
-            {
-              "id": "401906854",
-              "league": "NCAAB",
-              "time": "2026-12-02T00:00Z",
-              "home": {
-                "id": "2633",
-                "name": "Tennessee Volunteers",
-                "short": "TENN",
-                "score": 0
-              },
-              "away": {
-                "id": "52",
-                "name": "Florida State Seminoles",
-                "short": "FSU",
-                "score": 0
-              },
-              "form": {
-                "home": {
-                  "games": 5,
-                  "wins": 4,
-                  "draws": 0,
-                  "losses": 1,
-                  "scoredAvg": 70,
-                  "concededAvg": 61.8,
-                  "results": [
-                    "L",
-                    "W",
-                    "W",
-                    "W",
-                    "W"
-                  ]
-                },
-                "away": {
-                  "games": 0,
-                  "wins": 0,
-                  "draws": 0,
-                  "losses": 0,
-                  "scoredAvg": null,
-                  "concededAvg": null,
-                  "results": []
-                },
-                "context": {
-                  "daysSinceLastGame": {
-                    "home": 3,
-                    "away": null
-                  },
-                  "homeVenue": {
-                    "games": 3,
-                    "wins": 3,
-                    "draws": 0,
-                    "losses": 0,
-                    "scoredAvg": 74,
-                    "concededAvg": 58.33,
-                    "results": [
-                      "W",
-                      "W",
-                      "W"
-                    ]
-                  },
-                  "awayVenue": {
-                    "games": 0,
-                    "wins": 0,
-                    "draws": 0,
-                    "losses": 0,
-                    "scoredAvg": null,
-                    "concededAvg": null,
-                    "results": []
-                  },
-                  "headToHead": {
-                    "games": 0,
-                    "homeWins": 0,
-                    "awayWins": 0,
-                    "draws": 0,
-                    "avgCombinedScore": null,
-                    "latest": null
-                  }
-                }
-              },
-              "markets": [],
-              "marketSource": "No authenticated sportsbook snapshot",
-              "source": "ESPN public scoreboard (unofficial)"
-            },
-            {
-              "id": "401909710",
-              "league": "NCAAB",
-              "time": "2026-12-02T00:00Z",
-              "home": {
-                "id": "142",
-                "name": "Missouri Tigers",
-                "short": "MIZ",
-                "score": 0
-              },
-              "away": {
-                "id": "221",
-                "name": "Pittsburgh Panthers",
-                "short": "PITT",
-                "score": 0
-              },
-              "form": {
-                "home": {
-                  "games": 0,
-                  "wins": 0,
-                  "draws": 0,
-                  "losses": 0,
-                  "scoredAvg": null,
-                  "concededAvg": null,
-                  "results": []
-                },
-                "away": {
-                  "games": 0,
-                  "wins": 0,
-                  "draws": 0,
-                  "losses": 0,
-                  "scoredAvg": null,
-                  "concededAvg": null,
-                  "results": []
-                },
-                "context": {
-                  "daysSinceLastGame": {
-                    "home": null,
-                    "away": null
-                  },
-                  "homeVenue": {
-                    "games": 0,
-                    "wins": 0,
-                    "draws": 0,
-                    "losses": 0,
-                    "scoredAvg": null,
-                    "concededAvg": null,
-                    "results": []
-                  },
-                  "awayVenue": {
-                    "games": 0,
-                    "wins": 0,
-                    "draws": 0,
-                    "losses": 0,
-                    "scoredAvg": null,
-                    "concededAvg": null,
-                    "results": []
-                  },
-                  "headToHead": {
-                    "games": 0,
-                    "homeWins": 0,
-                    "awayWins": 0,
-                    "draws": 0,
-                    "avgCombinedScore": null,
-                    "latest": null
-                  }
-                }
-              },
-              "markets": [],
-              "marketSource": "No authenticated sportsbook snapshot",
-              "source": "ESPN public scoreboard (unofficial)"
-            },
             {
               "id": "401909790",
               "league": "NCAAB",
@@ -8864,14 +8596,13 @@
                     "away": 4
                   },
                   "homeVenue": {
-                    "games": 5,
-                    "wins": 5,
+                    "games": 4,
+                    "wins": 4,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 89.2,
-                    "concededAvg": 57,
+                    "scoredAvg": 85,
+                    "concededAvg": 62,
                     "results": [
-                      "W",
                       "W",
                       "W",
                       "W",
@@ -9198,14 +8929,13 @@
                     "away": 19
                   },
                   "homeVenue": {
-                    "games": 4,
-                    "wins": 4,
+                    "games": 3,
+                    "wins": 3,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 87.25,
-                    "concededAvg": 56.25,
+                    "scoredAvg": 85.67,
+                    "concededAvg": 59.67,
                     "results": [
-                      "W",
                       "W",
                       "W",
                       "W"
@@ -9254,14 +8984,13 @@
               },
               "form": {
                 "home": {
-                  "games": 5,
-                  "wins": 5,
+                  "games": 4,
+                  "wins": 4,
                   "draws": 0,
                   "losses": 0,
-                  "scoredAvg": 89.2,
-                  "concededAvg": 65.6,
+                  "scoredAvg": 88,
+                  "concededAvg": 67,
                   "results": [
-                    "W",
                     "W",
                     "W",
                     "W",
@@ -9286,14 +9015,13 @@
                     "away": 8
                   },
                   "homeVenue": {
-                    "games": 4,
-                    "wins": 4,
+                    "games": 3,
+                    "wins": 3,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 92.5,
-                    "concededAvg": 63.5,
+                    "scoredAvg": 92,
+                    "concededAvg": 64.67,
                     "results": [
-                      "W",
                       "W",
                       "W",
                       "W"
@@ -9868,16 +9596,15 @@
               },
               "form": {
                 "home": {
-                  "games": 4,
-                  "wins": 2,
+                  "games": 3,
+                  "wins": 1,
                   "draws": 0,
                   "losses": 2,
-                  "scoredAvg": 87.5,
-                  "concededAvg": 81.25,
+                  "scoredAvg": 88.67,
+                  "concededAvg": 85,
                   "results": [
                     "L",
                     "L",
-                    "W",
                     "W"
                   ]
                 },
@@ -9902,15 +9629,14 @@
                     "away": 6
                   },
                   "homeVenue": {
-                    "games": 3,
-                    "wins": 2,
+                    "games": 2,
+                    "wins": 1,
                     "draws": 0,
                     "losses": 1,
-                    "scoredAvg": 92.33,
-                    "concededAvg": 82,
+                    "scoredAvg": 96.5,
+                    "concededAvg": 88,
                     "results": [
                       "L",
-                      "W",
                       "W"
                     ]
                   },
@@ -9971,14 +9697,13 @@
                   ]
                 },
                 "away": {
-                  "games": 5,
-                  "wins": 5,
+                  "games": 4,
+                  "wins": 4,
                   "draws": 0,
                   "losses": 0,
-                  "scoredAvg": 89.2,
-                  "concededAvg": 65.6,
+                  "scoredAvg": 88,
+                  "concededAvg": 67,
                   "results": [
-                    "W",
                     "W",
                     "W",
                     "W",
@@ -10408,15 +10133,14 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 2,
-                    "wins": 1,
+                    "games": 1,
+                    "wins": 0,
                     "draws": 0,
                     "losses": 1,
-                    "scoredAvg": 75.5,
-                    "concededAvg": 71.5,
+                    "scoredAvg": 74,
+                    "concededAvg": 78,
                     "results": [
-                      "L",
-                      "W"
+                      "L"
                     ]
                   },
                   "headToHead": {
@@ -10566,14 +10290,13 @@
                     "away": null
                   },
                   "homeVenue": {
-                    "games": 4,
-                    "wins": 4,
+                    "games": 3,
+                    "wins": 3,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 87.25,
-                    "concededAvg": 56.25,
+                    "scoredAvg": 85.67,
+                    "concededAvg": 59.67,
                     "results": [
-                      "W",
                       "W",
                       "W",
                       "W"
@@ -10655,14 +10378,13 @@
                     "away": 8
                   },
                   "homeVenue": {
-                    "games": 5,
-                    "wins": 5,
+                    "games": 4,
+                    "wins": 4,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 89.2,
-                    "concededAvg": 57,
+                    "scoredAvg": 85,
+                    "concededAvg": 62,
                     "results": [
-                      "W",
                       "W",
                       "W",
                       "W",
@@ -10957,15 +10679,13 @@
               },
               "form": {
                 "home": {
-                  "games": 1,
+                  "games": 0,
                   "wins": 0,
                   "draws": 0,
-                  "losses": 1,
-                  "scoredAvg": 65,
-                  "concededAvg": 77,
-                  "results": [
-                    "L"
-                  ]
+                  "losses": 0,
+                  "scoredAvg": null,
+                  "concededAvg": null,
+                  "results": []
                 },
                 "away": {
                   "games": 5,
@@ -10984,19 +10704,17 @@
                 },
                 "context": {
                   "daysSinceLastGame": {
-                    "home": 24,
+                    "home": null,
                     "away": 9
                   },
                   "homeVenue": {
-                    "games": 1,
+                    "games": 0,
                     "wins": 0,
                     "draws": 0,
-                    "losses": 1,
-                    "scoredAvg": 65,
-                    "concededAvg": 77,
-                    "results": [
-                      "L"
-                    ]
+                    "losses": 0,
+                    "scoredAvg": null,
+                    "concededAvg": null,
+                    "results": []
                   },
                   "awayVenue": {
                     "games": 1,
@@ -11231,14 +10949,13 @@
                     "away": 10
                   },
                   "homeVenue": {
-                    "games": 4,
-                    "wins": 4,
+                    "games": 3,
+                    "wins": 3,
                     "draws": 0,
                     "losses": 0,
-                    "scoredAvg": 87.25,
-                    "concededAvg": 56.25,
+                    "scoredAvg": 85.67,
+                    "concededAvg": 59.67,
                     "results": [
-                      "W",
                       "W",
                       "W",
                       "W"
@@ -11793,14 +11510,13 @@
                   ]
                 },
                 "away": {
-                  "games": 5,
-                  "wins": 5,
+                  "games": 4,
+                  "wins": 4,
                   "draws": 0,
                   "losses": 0,
-                  "scoredAvg": 89.2,
-                  "concededAvg": 65.6,
+                  "scoredAvg": 88,
+                  "concededAvg": 67,
                   "results": [
-                    "W",
                     "W",
                     "W",
                     "W",
@@ -11985,15 +11701,14 @@
                     "results": []
                   },
                   "awayVenue": {
-                    "games": 2,
-                    "wins": 1,
+                    "games": 1,
+                    "wins": 0,
                     "draws": 0,
                     "losses": 1,
-                    "scoredAvg": 75.5,
-                    "concededAvg": 71.5,
+                    "scoredAvg": 74,
+                    "concededAvg": 78,
                     "results": [
-                      "L",
-                      "W"
+                      "L"
                     ]
                   },
                   "headToHead": {
@@ -13592,15 +13307,13 @@
               },
               "form": {
                 "home": {
-                  "games": 1,
+                  "games": 0,
                   "wins": 0,
                   "draws": 0,
-                  "losses": 1,
-                  "scoredAvg": 65,
-                  "concededAvg": 77,
-                  "results": [
-                    "L"
-                  ]
+                  "losses": 0,
+                  "scoredAvg": null,
+                  "concededAvg": null,
+                  "results": []
                 },
                 "away": {
                   "games": 0,
@@ -13613,19 +13326,17 @@
                 },
                 "context": {
                   "daysSinceLastGame": {
-                    "home": 28,
+                    "home": null,
                     "away": null
                   },
                   "homeVenue": {
-                    "games": 1,
+                    "games": 0,
                     "wins": 0,
                     "draws": 0,
-                    "losses": 1,
-                    "scoredAvg": 65,
-                    "concededAvg": 77,
-                    "results": [
-                      "L"
-                    ]
+                    "losses": 0,
+                    "scoredAvg": null,
+                    "concededAvg": null,
+                    "results": []
                   },
                   "awayVenue": {
                     "games": 0,
@@ -13651,9 +13362,9 @@
               "source": "ESPN public scoreboard (unofficial)"
             }
           ],
-          "completedSamples": 121,
+          "completedSamples": 114,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:10.974Z"
+          "updatedAt": "2026-12-02T00:11:32.485Z"
         }
       ]
     },
@@ -13665,7 +13376,7 @@
           "games": [],
           "completedSamples": 0,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:11.270Z"
+          "updatedAt": "2026-12-02T00:11:32.803Z"
         }
       ]
     },
@@ -13675,88 +13386,6 @@
         {
           "league": "Premier League",
           "games": [
-            {
-              "id": "401879221",
-              "league": "Premier League",
-              "time": "2026-12-01T20:00Z",
-              "home": {
-                "id": "388",
-                "name": "Coventry City",
-                "short": "COV",
-                "score": 0
-              },
-              "away": {
-                "id": "373",
-                "name": "Ipswich Town",
-                "short": "IPS",
-                "score": 0
-              },
-              "form": {
-                "home": {
-                  "games": 2,
-                  "wins": 1,
-                  "draws": 0,
-                  "losses": 1,
-                  "scoredAvg": 1.5,
-                  "concededAvg": 2.5,
-                  "results": [
-                    "L",
-                    "W"
-                  ]
-                },
-                "away": {
-                  "games": 2,
-                  "wins": 0,
-                  "draws": 1,
-                  "losses": 1,
-                  "scoredAvg": 1,
-                  "concededAvg": 2,
-                  "results": [
-                    "D",
-                    "L"
-                  ]
-                },
-                "context": {
-                  "daysSinceLastGame": {
-                    "home": 3,
-                    "away": 3
-                  },
-                  "homeVenue": {
-                    "games": 1,
-                    "wins": 1,
-                    "draws": 0,
-                    "losses": 0,
-                    "scoredAvg": 3,
-                    "concededAvg": 2,
-                    "results": [
-                      "W"
-                    ]
-                  },
-                  "awayVenue": {
-                    "games": 1,
-                    "wins": 0,
-                    "draws": 0,
-                    "losses": 1,
-                    "scoredAvg": 0,
-                    "concededAvg": 2,
-                    "results": [
-                      "L"
-                    ]
-                  },
-                  "headToHead": {
-                    "games": 0,
-                    "homeWins": 0,
-                    "awayWins": 0,
-                    "draws": 0,
-                    "avgCombinedScore": null,
-                    "latest": null
-                  }
-                }
-              },
-              "markets": [],
-              "marketSource": "No authenticated sportsbook snapshot",
-              "source": "ESPN public scoreboard (unofficial)"
-            },
             {
               "id": "401879222",
               "league": "Premier League",
@@ -14771,13 +14400,14 @@
                   ]
                 },
                 "away": {
-                  "games": 2,
+                  "games": 3,
                   "wins": 0,
                   "draws": 1,
-                  "losses": 1,
-                  "scoredAvg": 1,
+                  "losses": 2,
+                  "scoredAvg": 0.67,
                   "concededAvg": 2,
                   "results": [
+                    "L",
                     "D",
                     "L"
                   ]
@@ -14785,7 +14415,7 @@
                 "context": {
                   "daysSinceLastGame": {
                     "home": 7,
-                    "away": 6
+                    "away": 3
                   },
                   "homeVenue": {
                     "games": 1,
@@ -14799,13 +14429,14 @@
                     ]
                   },
                   "awayVenue": {
-                    "games": 1,
+                    "games": 2,
                     "wins": 0,
                     "draws": 0,
-                    "losses": 1,
+                    "losses": 2,
                     "scoredAvg": 0,
                     "concededAvg": 2,
                     "results": [
+                      "L",
                       "L"
                     ]
                   },
@@ -14853,13 +14484,14 @@
                   ]
                 },
                 "away": {
-                  "games": 2,
-                  "wins": 1,
+                  "games": 3,
+                  "wins": 2,
                   "draws": 0,
                   "losses": 1,
-                  "scoredAvg": 1.5,
-                  "concededAvg": 2.5,
+                  "scoredAvg": 1.67,
+                  "concededAvg": 1.67,
                   "results": [
+                    "W",
                     "L",
                     "W"
                   ]
@@ -14867,7 +14499,7 @@
                 "context": {
                   "daysSinceLastGame": {
                     "home": 7,
-                    "away": 7
+                    "away": 3
                   },
                   "homeVenue": {
                     "games": 1,
@@ -15316,9 +14948,9 @@
               "source": "ESPN public scoreboard (unofficial)"
             }
           ],
-          "completedSamples": 20,
+          "completedSamples": 21,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:11.716Z"
+          "updatedAt": "2026-12-02T00:11:33.168Z"
         },
         {
           "league": "La Liga",
@@ -16379,11 +16011,93 @@
               "markets": [],
               "marketSource": "No authenticated sportsbook snapshot",
               "source": "ESPN public scoreboard (unofficial)"
+            },
+            {
+              "id": "401882773",
+              "league": "La Liga",
+              "time": "2026-12-11T20:00Z",
+              "home": {
+                "id": "3751",
+                "name": "Elche",
+                "short": "ELC",
+                "score": 0
+              },
+              "away": {
+                "id": "243",
+                "name": "Sevilla",
+                "short": "SEV",
+                "score": 0
+              },
+              "form": {
+                "home": {
+                  "games": 2,
+                  "wins": 0,
+                  "draws": 1,
+                  "losses": 1,
+                  "scoredAvg": 1.5,
+                  "concededAvg": 2,
+                  "results": [
+                    "L",
+                    "D"
+                  ]
+                },
+                "away": {
+                  "games": 2,
+                  "wins": 1,
+                  "draws": 1,
+                  "losses": 0,
+                  "scoredAvg": 2.5,
+                  "concededAvg": 1.5,
+                  "results": [
+                    "W",
+                    "D"
+                  ]
+                },
+                "context": {
+                  "daysSinceLastGame": {
+                    "home": 13,
+                    "away": 12
+                  },
+                  "homeVenue": {
+                    "games": 1,
+                    "wins": 0,
+                    "draws": 0,
+                    "losses": 1,
+                    "scoredAvg": 2,
+                    "concededAvg": 3,
+                    "results": [
+                      "L"
+                    ]
+                  },
+                  "awayVenue": {
+                    "games": 1,
+                    "wins": 1,
+                    "draws": 0,
+                    "losses": 0,
+                    "scoredAvg": 4,
+                    "concededAvg": 2,
+                    "results": [
+                      "W"
+                    ]
+                  },
+                  "headToHead": {
+                    "games": 0,
+                    "homeWins": 0,
+                    "awayWins": 0,
+                    "draws": 0,
+                    "avgCombinedScore": null,
+                    "latest": null
+                  }
+                }
+              },
+              "markets": [],
+              "marketSource": "No authenticated sportsbook snapshot",
+              "source": "ESPN public scoreboard (unofficial)"
             }
           ],
           "completedSamples": 20,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:12.049Z"
+          "updatedAt": "2026-12-02T00:11:33.587Z"
         },
         {
           "league": "Bundesliga",
@@ -17121,11 +16835,93 @@
               "markets": [],
               "marketSource": "No authenticated sportsbook snapshot",
               "source": "ESPN public scoreboard (unofficial)"
+            },
+            {
+              "id": "401884704",
+              "league": "Bundesliga",
+              "time": "2026-12-11T19:30Z",
+              "home": {
+                "id": "127",
+                "name": "Hamburg SV",
+                "short": "HSV",
+                "score": 0
+              },
+              "away": {
+                "id": "133",
+                "name": "Schalke 04",
+                "short": "S04",
+                "score": 0
+              },
+              "form": {
+                "home": {
+                  "games": 2,
+                  "wins": 0,
+                  "draws": 1,
+                  "losses": 1,
+                  "scoredAvg": 0,
+                  "concededAvg": 2,
+                  "results": [
+                    "D",
+                    "L"
+                  ]
+                },
+                "away": {
+                  "games": 2,
+                  "wins": 0,
+                  "draws": 1,
+                  "losses": 1,
+                  "scoredAvg": 0.5,
+                  "concededAvg": 4,
+                  "results": [
+                    "L",
+                    "D"
+                  ]
+                },
+                "context": {
+                  "daysSinceLastGame": {
+                    "home": 13,
+                    "away": 13
+                  },
+                  "homeVenue": {
+                    "games": 1,
+                    "wins": 0,
+                    "draws": 1,
+                    "losses": 0,
+                    "scoredAvg": 0,
+                    "concededAvg": 0,
+                    "results": [
+                      "D"
+                    ]
+                  },
+                  "awayVenue": {
+                    "games": 1,
+                    "wins": 0,
+                    "draws": 0,
+                    "losses": 1,
+                    "scoredAvg": 1,
+                    "concededAvg": 8,
+                    "results": [
+                      "L"
+                    ]
+                  },
+                  "headToHead": {
+                    "games": 0,
+                    "homeWins": 0,
+                    "awayWins": 0,
+                    "draws": 0,
+                    "avgCombinedScore": null,
+                    "latest": null
+                  }
+                }
+              },
+              "markets": [],
+              "marketSource": "No authenticated sportsbook snapshot",
+              "source": "ESPN public scoreboard (unofficial)"
             }
           ],
           "completedSamples": 18,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:12.471Z"
+          "updatedAt": "2026-12-02T00:11:33.960Z"
         },
         {
           "league": "Serie A",
@@ -17941,11 +17737,93 @@
               "markets": [],
               "marketSource": "No authenticated sportsbook snapshot",
               "source": "ESPN public scoreboard (unofficial)"
+            },
+            {
+              "id": "401874775",
+              "league": "Serie A",
+              "time": "2026-12-11T19:45Z",
+              "home": {
+                "id": "118",
+                "name": "Udinese",
+                "short": "UDI",
+                "score": 0
+              },
+              "away": {
+                "id": "4057",
+                "name": "Frosinone",
+                "short": "FRO",
+                "score": 0
+              },
+              "form": {
+                "home": {
+                  "games": 2,
+                  "wins": 1,
+                  "draws": 1,
+                  "losses": 0,
+                  "scoredAvg": 1,
+                  "concededAvg": 0.5,
+                  "results": [
+                    "W",
+                    "D"
+                  ]
+                },
+                "away": {
+                  "games": 2,
+                  "wins": 1,
+                  "draws": 0,
+                  "losses": 1,
+                  "scoredAvg": 2,
+                  "concededAvg": 2.5,
+                  "results": [
+                    "W",
+                    "L"
+                  ]
+                },
+                "context": {
+                  "daysSinceLastGame": {
+                    "home": 12,
+                    "away": 13
+                  },
+                  "homeVenue": {
+                    "games": 1,
+                    "wins": 1,
+                    "draws": 0,
+                    "losses": 0,
+                    "scoredAvg": 1,
+                    "concededAvg": 0,
+                    "results": [
+                      "W"
+                    ]
+                  },
+                  "awayVenue": {
+                    "games": 1,
+                    "wins": 0,
+                    "draws": 0,
+                    "losses": 1,
+                    "scoredAvg": 1,
+                    "concededAvg": 5,
+                    "results": [
+                      "L"
+                    ]
+                  },
+                  "headToHead": {
+                    "games": 0,
+                    "homeWins": 0,
+                    "awayWins": 0,
+                    "draws": 0,
+                    "avgCombinedScore": null,
+                    "latest": null
+                  }
+                }
+              },
+              "markets": [],
+              "marketSource": "No authenticated sportsbook snapshot",
+              "source": "ESPN public scoreboard (unofficial)"
             }
           ],
           "completedSamples": 20,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:12.938Z"
+          "updatedAt": "2026-12-02T00:11:34.483Z"
         },
         {
           "league": "Ligue 1",
@@ -18683,11 +18561,93 @@
               "markets": [],
               "marketSource": "No authenticated sportsbook snapshot",
               "source": "ESPN public scoreboard (unofficial)"
+            },
+            {
+              "id": "401876375",
+              "league": "Ligue 1",
+              "time": "2026-12-11T19:45Z",
+              "home": {
+                "id": "172",
+                "name": "AJ Auxerre",
+                "short": "AUX",
+                "score": 0
+              },
+              "away": {
+                "id": "179",
+                "name": "Toulouse",
+                "short": "TOU",
+                "score": 0
+              },
+              "form": {
+                "home": {
+                  "games": 2,
+                  "wins": 0,
+                  "draws": 1,
+                  "losses": 1,
+                  "scoredAvg": 0.5,
+                  "concededAvg": 1.5,
+                  "results": [
+                    "L",
+                    "D"
+                  ]
+                },
+                "away": {
+                  "games": 2,
+                  "wins": 1,
+                  "draws": 1,
+                  "losses": 0,
+                  "scoredAvg": 2,
+                  "concededAvg": 1.5,
+                  "results": [
+                    "W",
+                    "D"
+                  ]
+                },
+                "context": {
+                  "daysSinceLastGame": {
+                    "home": 12,
+                    "away": 12
+                  },
+                  "homeVenue": {
+                    "games": 1,
+                    "wins": 0,
+                    "draws": 0,
+                    "losses": 1,
+                    "scoredAvg": 0,
+                    "concededAvg": 2,
+                    "results": [
+                      "L"
+                    ]
+                  },
+                  "awayVenue": {
+                    "games": 1,
+                    "wins": 0,
+                    "draws": 1,
+                    "losses": 0,
+                    "scoredAvg": 1,
+                    "concededAvg": 1,
+                    "results": [
+                      "D"
+                    ]
+                  },
+                  "headToHead": {
+                    "games": 0,
+                    "homeWins": 0,
+                    "awayWins": 0,
+                    "draws": 0,
+                    "avgCombinedScore": null,
+                    "latest": null
+                  }
+                }
+              },
+              "markets": [],
+              "marketSource": "No authenticated sportsbook snapshot",
+              "source": "ESPN public scoreboard (unofficial)"
             }
           ],
           "completedSamples": 18,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:13.461Z"
+          "updatedAt": "2026-12-02T00:11:34.825Z"
         },
         {
           "league": "MLS",
@@ -19718,7 +19678,7 @@
           ],
           "completedSamples": 18,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:13.956Z"
+          "updatedAt": "2026-12-02T00:11:35.134Z"
         },
         {
           "league": "Champions League",
@@ -21102,7 +21062,7 @@
           ],
           "completedSamples": 18,
           "oddsConfigured": false,
-          "updatedAt": "2026-12-01T13:33:14.374Z"
+          "updatedAt": "2026-12-02T00:11:35.577Z"
         }
       ]
     }
