@@ -1,10 +1,11 @@
 import AutoPropBoard from './AutoPropBoard'
-import GameResearchHub from './GameResearchHub'
+import GameLineupBrowser from './GameLineupBrowser'
+import {recentBefore,type ResearchPlayer} from './analytics/gameResearch'
 import PlayerBrowser from './PlayerBrowser'
 import ProductIcon from './ProductIcon'
 import PlayerResearchCard from './PlayerResearchCard'
 import {usePlayerInjury} from './usePlayerInjury'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import './App.css'
 import './ResearchShell.css'
 import NFLResearch from './NFLResearch'
@@ -61,15 +62,18 @@ function App() {
   const [direction, setDirection] = useState<Direction>('over')
   const [sport, setSport] = useState<string>('NBA')
   const [activeTab, setActiveTab] = useState<'home' | 'research' | 'pricing' | 'account' | 'markets' | 'injuries' | 'halftime'>('research')
-  const [advancedResearch,setAdvancedResearch]=useState(false)
-  const [marketBoard,setMarketBoard]=useState(false)
+  const [directory,setDirectory]=useState(false)
+  const [selectedRoster,setSelectedRoster]=useState<ResearchPlayer|null>(null)
+  const [analysisGame,setAnalysisGame]=useState<Fixture|null>(null)
   const [matchup,setMatchup]=useState<Fixture|null>(null)
   const membership=useMembership()
   const allowed=!membershipRequired||membership==='active'
-  const openMatchup=(game:Fixture)=>{setMatchup(game);setMarketBoard(false);setActiveTab('research')}
+  const openMatchup=(game:Fixture)=>{setMatchup(game);setDirectory(false);setActiveTab('research')}
+  const chooseLineupPlayer=useCallback((p:ResearchPlayer,game:Fixture)=>{setPlayerId(p.id);setSelectedRoster(p);setAnalysisGame(game)},[])
 
   useEffect(() => {
-    if(!allowed||!advancedResearch||activeTab!=='research'||sport!=='NBA')return
+    if(!allowed||activeTab!=='research'||sport!=='NBA')return
+    setLoading(true);setError('')
     let cancelled = false
     async function load() {
       try {
@@ -179,12 +183,15 @@ function App() {
     }
     void load()
     return () => { cancelled = true }
-  }, [activeTab,sport,allowed,advancedResearch])
+  }, [activeTab,sport,allowed])
 
-  useEffect(()=>{if(!players.length||players.some(p=>String(p.id)===playerId))return;const first=players.find(p=>(history[String(p.id)]??[]).some(g=>getNBAGamePropValue(g,prop)!==null))??players[0];setPlayerId(String(first.id))},[players,history,playerId,prop])
-  const selected = players.find((p) => String(p.id) === playerId)
+  useEffect(()=>{if(!players.length||selectedRoster?.id===playerId||players.some(p=>String(p.id)===playerId))return;const first=players.find(p=>(history[String(p.id)]??[]).some(g=>getNBAGamePropValue(g,prop)!==null))??players[0];setPlayerId(String(first.id))},[players,history,playerId,prop,selectedRoster])
+  const selected = selectedRoster?.id===playerId?selectedRoster:players.find((p) => String(p.id) === playerId)
+  const selectedOpponent=analysisGame?.participants.find(t=>t.id!==selectedRoster?.teamId)?.name
+  const analysisHistory=useMemo(()=>analysisGame?Object.fromEntries(Object.entries(history).map(([id,rows])=>[id,rows.filter(r=>Date.parse(r.date)<Date.parse(analysisGame.date))])):history,[history,analysisGame])
+  const matchupOpponents=useMemo(()=>({...nbaUpcoming,...(selected?.team&&selectedOpponent?{[selected.team]:selectedOpponent}:{})}),[nbaUpcoming,selected?.team,selectedOpponent])
   const injury=usePlayerInjury('NBA',selected?String(selected.id):undefined,selected?.name,selected?.team)
-  const games: NBAPlayerGame[] = selected ? history[String(selected.id)] ?? [] : []
+  const games: NBAPlayerGame[] = selected ? recentBefore(history[String(selected.id)]??[],analysisGame?.date??new Date().toISOString()) : []
   const eligibleGames = games.filter(game => getNBAGamePropValue(game, prop) !== null)
   const values = getPlayerPropValues(eligibleGames, prop)
   const hits = (value: number) => direction === 'over' ? value > line : value < line
@@ -196,39 +203,40 @@ function App() {
         <div className="brand"><span className="brand-icon">E</span><span>EDGE<span className="gold">IQ</span><small>SPORTS INTELLIGENCE</small></span></div>
         <div className="side-caption">SPORTS</div>
         <div style={{ display: 'grid', gap: 6, padding: '0 12px 18px' }}>
-          {sports.map((item) => <button key={item.id} onClick={() => { setSport(item.id); setMatchup(null); setAdvancedResearch(false); setMarketBoard(false); setActiveTab('research') }} aria-pressed={sport === item.id} style={{ textAlign: 'left', borderRadius: 9, border: sport === item.id ? '1px solid #ffb612' : '1px solid #31513d', background: sport === item.id ? '#183d2d' : 'transparent', color: '#e6f5e9', padding: '10px 12px', cursor: 'pointer' }}>{item.name} <span style={{ float: 'right', fontSize: 11, color: item.active ? '#64db93' : '#c0c9c1' }}>{item.id === 'NBA' || item.id === 'NFL' ? 'DATA' : 'RESEARCH'}</span></button>)}
+          {sports.map((item) => <button key={item.id} onClick={() => { setSport(item.id); setMatchup(null); setDirectory(false); setActiveTab('research') }} aria-pressed={sport === item.id} style={{ textAlign: 'left', borderRadius: 9, border: sport === item.id ? '1px solid #ffb612' : '1px solid #31513d', background: sport === item.id ? '#183d2d' : 'transparent', color: '#e6f5e9', padding: '10px 12px', cursor: 'pointer' }}>{item.name} <span style={{ float: 'right', fontSize: 11, color: item.active ? '#64db93' : '#c0c9c1' }}>{item.id === 'NBA' || item.id === 'NFL' ? 'DATA' : 'RESEARCH'}</span></button>)}
         </div>
         <div className="side-caption">EXPLORE</div>
         <button className={activeTab==='home'?'nav active':'nav'} onClick={()=>setActiveTab('home')}><span className="product-icon-box"><ProductIcon name="home"/></span><span className="product-nav-label"><strong>Home</strong><small>Today's games and featured research</small></span></button>
         <button className={activeTab==='markets'?'nav active':'nav'} onClick={()=>setActiveTab('markets')}><span className="product-icon-box"><ProductIcon name="markets"/></span><span className="product-nav-label"><strong>Game Lines</strong><small>Matchups and verified sportsbook odds</small></span></button>
-        <button className={activeTab==='research'?'nav active':'nav'} onClick={()=>{setMarketBoard(false);setActiveTab('research')}}><span className="product-icon-box"><ProductIcon name="props"/></span><span className="product-nav-label"><strong>Player Props</strong><small>Lineups, matchup grades and recent form</small></span></button>
+        <button className={activeTab==='research'?'nav active':'nav'} onClick={()=>{setDirectory(false);setActiveTab('research')}}><span className="product-icon-box"><ProductIcon name="props"/></span><span className="product-nav-label"><strong>Player Props</strong><small>Lineups, matchup grades and recent form</small></span></button>
         <button className={activeTab==='halftime'?'nav active':'nav'} onClick={()=>setActiveTab('halftime')}><span className="product-icon-box"><ProductIcon name="live"/></span><span className="product-nav-label"><strong>Live Edge</strong><small>Live games and halftime analysis</small></span></button>
         <button className={activeTab==='injuries'?'nav active':'nav'} onClick={()=>setActiveTab('injuries')}><span className="product-icon-box"><ProductIcon name="injury"/></span><span className="product-nav-label"><strong>Injuries</strong><small>Player availability and lineup changes</small></span></button>
         <div className="side-note"><strong>{membershipRequired?'Membership preview':'Everything is free.'}</strong><p>{membershipRequired?'Sign in to check your membership.':'No subscription or account needed during beta.'} Past results do not guarantee future outcomes.</p></div>
       </aside>
       <main className="main">
         <header className="topbar"><div><span className="eyebrow">EDGEIQ / {activeTab === 'home' ? 'HOME' : activeTab === 'markets' ? 'GAME LINES' : activeTab === 'injuries' ? 'INJURY CENTER' : activeTab === 'halftime' ? 'HALFTIME EDGE' : activeTab === 'research' ? 'PLAYER RESEARCH' : activeTab === 'pricing' ? 'MEMBERSHIP' : 'MY ACCOUNT'}</span></div><span className="free-beta-pill">{membershipRequired?'MEMBERSHIP PREVIEW':'FREE BETA'}</span><button className="nav account-shortcut" onClick={()=>setActiveTab("account")} aria-label="My account"><ProductIcon name="account"/><span>My account</span></button><span className="live-pill"><span className="dot" /> {activeTab === 'markets' ? 'GAME MARKETS' : activeTab === 'injuries' ? 'PLAYER AVAILABILITY' : activeTab === 'halftime' ? 'SECOND-HALF RESEARCH' : sport === 'NBA' ? 'NBA DATA RESEARCH' : sport === 'NFL' ? 'NFL DATA RESEARCH' : `${sport} · MATCHUP RESEARCH`}</span></header>
-        {activeTab === 'home' ? <Home sport={sport as ScriptSport} onOpen={openMatchup} onResearch={()=>setActiveTab('research')} onAccount={()=>setActiveTab('pricing')}/> : !allowed&&activeTab!=='pricing'&&activeTab!=='account' ? <MembershipNotice status={membership} onAccount={()=>setActiveTab('pricing')}/> : activeTab === 'halftime' ? <HalftimeEdge /> : activeTab === 'injuries' ? <InjuryCenter /> : activeTab === 'markets' ? <MatchupResearch key={'lines-'+sport} sport={sport as ScriptSport} mode="lines" initialGame={matchup??undefined} onPlayers={()=>setActiveTab('research')}/> : activeTab === 'research' ? <>{sport==='NBA'&&!marketBoard?<GameResearchHub key={matchup?.id??'all'} initialGame={matchup??undefined} onMarket={()=>setMarketBoard(true)}/>:<>{sport==='NBA'&&<button className="gr-return" onClick={()=>setMarketBoard(false)}>← Back to game research</button>}<AutoPropBoard key={sport+'|'+(matchup?.id??'all')} sport={sport as ScriptSport} initialGame={matchup??undefined}/></>}{(sport==='NBA'||sport==='NFL')&&<details className="panel simple-extra" onToggle={e=>setAdvancedResearch(e.currentTarget.open)}><summary>Advanced player analyzer</summary>{advancedResearch&&(sport === 'NFL' ? <NFLResearch key="nfl-default" onUpgrade={() => setActiveTab('pricing')} onResearchChange={setNflCurrent} /> : <>
-          <section className="hero"><div className="eyebrow gold">THE EDGE STARTS WITH THE DATA</div><h1>Find your <span className="gold">edge.</span></h1><p>Player prop research, recent hit rates, and game-by-game trends in one clear workspace.</p></section>
-          <div className="section-head"><div><span className="eyebrow">NBA RESEARCH CENTER</span><h2>Player Prop Analyzer</h2></div><span className="data-count" role="status" aria-live="polite">{loading ? 'Loading verified player history…' : error ? players.length ? 'Data partially unavailable' : 'Data unavailable' : `${players.length} players available`}</span></div>
-          {nbaResearchSource && <div className="cheat-publish-live" role="status" style={{marginBottom:18}}>
-            <strong>NBA game logs ready</strong><span>{nbaResearchSource}</span>
-          </div>}
+        {activeTab === 'home' ? <Home sport={sport as ScriptSport} onOpen={openMatchup} onResearch={()=>setActiveTab('research')} onAccount={()=>setActiveTab('pricing')}/> : !allowed&&activeTab!=='pricing'&&activeTab!=='account' ? <MembershipNotice status={membership} onAccount={()=>setActiveTab('pricing')}/> : activeTab === 'halftime' ? <HalftimeEdge /> : activeTab === 'injuries' ? <InjuryCenter /> : activeTab === 'markets' ? <MatchupResearch key={'lines-'+sport} sport={sport as ScriptSport} mode="lines" initialGame={matchup??undefined} onPlayers={()=>setActiveTab('research')}/> : activeTab === 'research' ? (sport==='NBA' ? <>
+          <section className="hero gl-analyzer-hero"><div className="eyebrow gold">ADVANCED PLAYER ANALYZER</div><h1>Find your <span className="gold">edge.</span></h1><p>Player prop research, recent hit rates, and game-by-game trends in one clear workspace.</p></section>
+          <div className="section-head gl-analyzer-heading"><div><h2>Player Prop Analyzer</h2></div><span className="data-count" role="status" aria-live="polite">{loading ? 'Loading verified player history…' : error ? players.length ? 'Data partially unavailable' : 'Data unavailable' : `${players.length} players available`}</span></div>
+          {nbaResearchSource && <p className="gl-analyzer-source" role="status">{nbaResearchSource}</p>}
           {error && <div className="error" role="alert" aria-live="assertive">{error}</div>}
-          <PlayerBrowser players={players} selectedId={playerId} onSelect={p=>setPlayerId(String(p.id))} loading={loading}/>
-          <section className="panel controls">
+          <section className="panel controls gl-reference-controls">
             <div className="field"><label htmlFor="prop">STAT CATEGORY</label><select id="prop" value={prop} onChange={(e) => { const next = e.target.value; setProp(next); setLine(defaultNBALine(next)); setDirection('over') }}>{props.map((p) => <option key={p}>{p}</option>)}</select></div>
             <div className="field"><label htmlFor="line">ANALYSIS LINE</label><input id="line" type="number" min="0" step="0.5" disabled={isNBABinaryProp(prop)} value={line} onChange={(e) => setLine(Number(e.target.value))} /></div>
             <div className="field"><label htmlFor="direction">DIRECTION</label><select id="direction" value={direction} onChange={(e) => setDirection(e.target.value as Direction)}><option value="over">{isNBABinaryProp(prop) ? 'Yes' : 'Over'}</option><option value="under">{isNBABinaryProp(prop) ? 'No' : 'Under'}</option></select></div>
           </section>
+          {directory?<><button type="button" className="gl-text-btn gl-directory-back" onClick={()=>setDirectory(false)}>← Back to game lineups</button><PlayerBrowser players={players} selectedId={playerId} onSelect={p=>{setSelectedRoster(null);setAnalysisGame(null);setPlayerId(String(p.id))}} loading={loading}/></>:<GameLineupBrowser key={matchup?.id??'nba-slate'} initialGame={matchup??undefined} history={history} historyLoading={loading} category={prop} line={line} direction={direction} selectedId={playerId} selectedGameId={analysisGame?.id} onSelect={chooseLineupPlayer} onDirectory={()=>setDirectory(true)}/>}
+          <div className="gl-selected-analysis" id="selected-player-analysis">
+          {selected&&<div className="section-head gl-analyzer-heading"><div><h2>{selected.name}</h2><p className="muted">{selected.team}{selectedOpponent?' · vs '+selectedOpponent:''}</p></div></div>}
           {selected?<PlayerResearchCard name={selected.name} category={prop} rows={eligibleGames.map((g,i)=>({value:values[i],date:g.date,gameId:g.gameId}))} line={line} direction={direction} injury={injury} defense={<a href="#nba-defense-detail" onClick={()=>{const el=document.getElementById("nba-defense-detail");if(el instanceof HTMLDetailsElement)el.open=true}}>View matchup</a>}/>:<section className="panel"><p>Select a player to see their research card.</p></section>}
           <details className="panel pr-advanced" id="nba-defense-detail"><summary>Opponent defense and matchup analysis</summary>
-          <NBAOpponentExplorer selected={selected} history={history} prop={prop} line={line} direction={direction} nextOpponents={nbaUpcoming} teamLabels={nbaTeamLabels} /></details>
+          <NBAOpponentExplorer selected={selected} history={analysisHistory} prop={prop} line={line} direction={direction} nextOpponents={matchupOpponents} teamLabels={nbaTeamLabels} /></details>
           <ProInsights sport="NBA" playerId={selected ? String(selected.id) : null} playerName={selected?.name} prop={prop} line={line} direction={direction} onUpgrade={() => setActiveTab('pricing')} />
           <section className="panel log-panel"><div className="panel-title"><div><span className="eyebrow">HISTORICAL RESULTS</span><h3>Recent game log</h3></div><span className="small-tag">NEWEST FIRST</span></div>
-            <div className="table-wrap"><table><thead><tr><th>DATE</th><th>OPPONENT</th><th>VENUE</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>STL</th><th>BLK</th><th>PRA</th><th>{prop.toUpperCase()} {lineLabel.toUpperCase()}</th></tr></thead><tbody>{games.slice(0, 20).map((g) => { const val = getPlayerPropValues([g], prop)[0]; return <tr key={g.gameId ?? g.date}><td>{new Date(g.date).toLocaleDateString()}</td><td>{g.opponent ?? '—'}</td><td>{g.homeAway === 'home' ? 'HOME' : g.homeAway === 'away' ? 'AWAY' : '—'}</td><td>{g.points}</td><td>{g.rebounds}</td><td>{g.assists}</td><td>{g.threes}</td><td>{g.steals ?? '—'}</td><td>{g.blocks ?? '—'}</td><td>{g.points + g.rebounds + g.assists}</td><td>{val === undefined ? <span className="footnote">N/A</span> : <span className={val === line ? 'push-chip' : hits(val) ? 'hit-chip' : 'miss-chip'}>{val === line ? 'PUSH' : hits(val) ? 'HIT' : 'MISS'}</span>}</td></tr> })}{games.length === 0 && <tr><td colSpan={11} className="table-empty">{loading ? 'Loading verified game history…' : error ? 'Game history unavailable; see the data error above.' : 'Select a player to view their game log.'}</td></tr>}</tbody></table></div>
+            <div className="table-wrap"><table><thead><tr><th>DATE</th><th>OPPONENT</th><th>VENUE</th><th>PTS</th><th>REB</th><th>AST</th><th>3PM</th><th>STL</th><th>BLK</th><th>PRA</th><th>{prop.toUpperCase()} {lineLabel.toUpperCase()}</th></tr></thead><tbody>{games.slice(0, 20).map((g) => { const val = getPlayerPropValues([g], prop)[0]; return <tr key={g.gameId ?? g.date}><td>{new Date(g.date).toLocaleDateString()}</td><td>{g.opponent ?? '—'}</td><td>{g.homeAway === 'home' ? 'HOME' : g.homeAway === 'away' ? 'AWAY' : '—'}</td><td>{g.points}</td><td>{g.rebounds}</td><td>{g.assists}</td><td>{g.threes}</td><td>{g.steals ?? '—'}</td><td>{g.blocks ?? '—'}</td><td>{g.points + g.rebounds + g.assists}</td><td>{val === undefined ? <span className="footnote">N/A</span> : <span className={val === line ? 'push-chip' : hits(val) ? 'hit-chip' : 'miss-chip'}>{val === line ? 'PUSH' : hits(val) ? 'HIT' : 'MISS'}</span>}</td></tr> })}{games.length === 0 && <tr><td colSpan={11} className="table-empty">{loading ? 'Loading verified game history…' : error ? 'Game history unavailable; see the data error above.' : 'No completed game history available for this player.'}</td></tr>}</tbody></table></div>
           </section>
-        </>)}</details>}</> : <AccountCenter mode={activeTab === 'pricing' ? 'pricing' : 'account'} onResearch={() => setActiveTab('research')} currentResearch={sport === 'NBA' && selected ? { sport: 'NBA', playerId: String(selected.id), playerName: selected.name, statCategory: prop, line, direction } : sport === 'NFL' && nflCurrent ? { sport: 'NFL', ...nflCurrent } : null} />}
+          </div>
+        </> : sport==='NFL' ? <NFLResearch key="nfl-default" onUpgrade={() => setActiveTab('pricing')} onResearchChange={setNflCurrent} /> : <AutoPropBoard key={sport+'|'+(matchup?.id??'all')} sport={sport as ScriptSport} initialGame={matchup??undefined}/>) : <AccountCenter mode={activeTab === 'pricing' ? 'pricing' : 'account'} onResearch={() => setActiveTab('research')} currentResearch={sport === 'NBA' && selected ? { sport: 'NBA', playerId: String(selected.id), playerName: selected.name, statCategory: prop, line, direction } : sport === 'NFL' && nflCurrent ? { sport: 'NFL', ...nflCurrent } : null} />}
         <footer>EDGEIQ © 2026 · Independent sports research · No guaranteed outcomes · 18+ where applicable</footer>
       </main>
     </div>
