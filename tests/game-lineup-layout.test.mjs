@@ -7,7 +7,7 @@ test('NBA player props opens Find your edge directly and never mounts the remove
  assert.match(app,/Find your <span className="gold">edge\.<\/span>/)
  assert.match(app,/<GameLineupBrowser /)
  assert.doesNotMatch(app,/<GameResearchHub|<summary>Advanced player analyzer|!advancedResearch/)
- assert.match(app,/if\(!allowed\|\|activeTab!=='research'\|\|sport!=='NBA'\)return/)
+ assert.match(app,/if\(!needsNBAHistory\)return/)
 })
 test('lineup player cards are game-specific and expose five starters over six visible backups',()=>{
  const src=read('GameLineupBrowser.tsx'),css=read('GameLineupBrowser.css')

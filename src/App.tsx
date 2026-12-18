@@ -1,5 +1,7 @@
 import AutoPropBoard from './AutoPropBoard'
 import GameLineupBrowser from './GameLineupBrowser'
+import TopProps from './TopProps'
+import type {TopProp} from './analytics/topProps'
 import {recentBefore,type ResearchPlayer} from './analytics/gameResearch'
 import PlayerBrowser from './PlayerBrowser'
 import ProductIcon from './ProductIcon'
@@ -61,7 +63,7 @@ function App() {
   const [line, setLine] = useState(20)
   const [direction, setDirection] = useState<Direction>('over')
   const [sport, setSport] = useState<string>('NBA')
-  const [activeTab, setActiveTab] = useState<'home' | 'research' | 'pricing' | 'account' | 'markets' | 'injuries' | 'halftime'>('research')
+  const [activeTab, setActiveTab] = useState<'home' | 'research' | 'pricing' | 'account' | 'markets' | 'injuries' | 'halftime' | 'top-props'>('research')
   const [directory,setDirectory]=useState(false)
   const [selectedRoster,setSelectedRoster]=useState<ResearchPlayer|null>(null)
   const [analysisGame,setAnalysisGame]=useState<Fixture|null>(null)
@@ -70,9 +72,11 @@ function App() {
   const allowed=!membershipRequired||membership==='active'
   const openMatchup=(game:Fixture)=>{setMatchup(game);setDirectory(false);setActiveTab('research')}
   const chooseLineupPlayer=useCallback((p:ResearchPlayer,game:Fixture)=>{setPlayerId(p.id);setSelectedRoster(p);setAnalysisGame(game)},[])
+  const openTopProp=(pick:TopProp)=>{setSport('NBA');setMatchup(pick.game);setDirectory(false);chooseLineupPlayer(pick.player,pick.game);setProp(pick.category);setLine(pick.line);setDirection('over');setActiveTab('research')}
+  const needsNBAHistory=allowed&&sport==='NBA'&&(activeTab==='research'||activeTab==='top-props')
 
   useEffect(() => {
-    if(!allowed||activeTab!=='research'||sport!=='NBA')return
+    if(!needsNBAHistory)return
     setLoading(true);setError('')
     let cancelled = false
     async function load() {
@@ -183,7 +187,7 @@ function App() {
     }
     void load()
     return () => { cancelled = true }
-  }, [activeTab,sport,allowed])
+  }, [needsNBAHistory])
 
   useEffect(()=>{if(!players.length||selectedRoster?.id===playerId||players.some(p=>String(p.id)===playerId))return;const first=players.find(p=>(history[String(p.id)]??[]).some(g=>getNBAGamePropValue(g,prop)!==null))??players[0];setPlayerId(String(first.id))},[players,history,playerId,prop,selectedRoster])
   const selected = selectedRoster?.id===playerId?selectedRoster:players.find((p) => String(p.id) === playerId)
@@ -209,13 +213,14 @@ function App() {
         <button className={activeTab==='home'?'nav active':'nav'} onClick={()=>setActiveTab('home')}><span className="product-icon-box"><ProductIcon name="home"/></span><span className="product-nav-label"><strong>Home</strong><small>Today's games and featured research</small></span></button>
         <button className={activeTab==='markets'?'nav active':'nav'} onClick={()=>setActiveTab('markets')}><span className="product-icon-box"><ProductIcon name="markets"/></span><span className="product-nav-label"><strong>Game Lines</strong><small>Matchups and verified sportsbook odds</small></span></button>
         <button className={activeTab==='research'?'nav active':'nav'} onClick={()=>{setDirectory(false);setActiveTab('research')}}><span className="product-icon-box"><ProductIcon name="props"/></span><span className="product-nav-label"><strong>Player Props</strong><small>Lineups, matchup grades and recent form</small></span></button>
+        <button className={activeTab==='top-props'?'nav active':'nav'} onClick={()=>{setSport('NBA');setActiveTab('top-props')}}><span className="product-icon-box"><ProductIcon name="markets"/></span><span className="product-nav-label"><strong>Top Props</strong><small>Best standard-line matchup research</small></span></button>
         <button className={activeTab==='halftime'?'nav active':'nav'} onClick={()=>setActiveTab('halftime')}><span className="product-icon-box"><ProductIcon name="live"/></span><span className="product-nav-label"><strong>Live Edge</strong><small>Live games and halftime analysis</small></span></button>
         <button className={activeTab==='injuries'?'nav active':'nav'} onClick={()=>setActiveTab('injuries')}><span className="product-icon-box"><ProductIcon name="injury"/></span><span className="product-nav-label"><strong>Injuries</strong><small>Player availability and lineup changes</small></span></button>
         <div className="side-note"><strong>{membershipRequired?'Membership preview':'Everything is free.'}</strong><p>{membershipRequired?'Sign in to check your membership.':'No subscription or account needed during beta.'} Past results do not guarantee future outcomes.</p></div>
       </aside>
       <main className="main">
-        <header className="topbar"><div><span className="eyebrow">EDGEIQ / {activeTab === 'home' ? 'HOME' : activeTab === 'markets' ? 'GAME LINES' : activeTab === 'injuries' ? 'INJURY CENTER' : activeTab === 'halftime' ? 'HALFTIME EDGE' : activeTab === 'research' ? 'PLAYER RESEARCH' : activeTab === 'pricing' ? 'MEMBERSHIP' : 'MY ACCOUNT'}</span></div><span className="free-beta-pill">{membershipRequired?'MEMBERSHIP PREVIEW':'FREE BETA'}</span><button className="nav account-shortcut" onClick={()=>setActiveTab("account")} aria-label="My account"><ProductIcon name="account"/><span>My account</span></button><span className="live-pill"><span className="dot" /> {activeTab === 'markets' ? 'GAME MARKETS' : activeTab === 'injuries' ? 'PLAYER AVAILABILITY' : activeTab === 'halftime' ? 'SECOND-HALF RESEARCH' : sport === 'NBA' ? 'NBA DATA RESEARCH' : sport === 'NFL' ? 'NFL DATA RESEARCH' : `${sport} · MATCHUP RESEARCH`}</span></header>
-        {activeTab === 'home' ? <Home sport={sport as ScriptSport} onOpen={openMatchup} onResearch={()=>setActiveTab('research')} onAccount={()=>setActiveTab('pricing')}/> : !allowed&&activeTab!=='pricing'&&activeTab!=='account' ? <MembershipNotice status={membership} onAccount={()=>setActiveTab('pricing')}/> : activeTab === 'halftime' ? <HalftimeEdge /> : activeTab === 'injuries' ? <InjuryCenter /> : activeTab === 'markets' ? <MatchupResearch key={'lines-'+sport} sport={sport as ScriptSport} mode="lines" initialGame={matchup??undefined} onPlayers={()=>setActiveTab('research')}/> : activeTab === 'research' ? (sport==='NBA' ? <>
+        <header className="topbar"><div><span className="eyebrow">EDGEIQ / {activeTab === 'home' ? 'HOME' : activeTab === 'markets' ? 'GAME LINES' : activeTab === 'injuries' ? 'INJURY CENTER' : activeTab === 'halftime' ? 'HALFTIME EDGE' : activeTab === 'research' ? 'PLAYER RESEARCH' : activeTab === 'top-props' ? 'TOP PROPS' : activeTab === 'pricing' ? 'MEMBERSHIP' : 'MY ACCOUNT'}</span></div><span className="free-beta-pill">{membershipRequired?'MEMBERSHIP PREVIEW':'FREE BETA'}</span><button className="nav account-shortcut" onClick={()=>setActiveTab("account")} aria-label="My account"><ProductIcon name="account"/><span>My account</span></button><span className="live-pill"><span className="dot" /> {activeTab === 'markets' ? 'GAME MARKETS' : activeTab === 'injuries' ? 'PLAYER AVAILABILITY' : activeTab === 'halftime' ? 'SECOND-HALF RESEARCH' : sport === 'NBA' ? 'NBA DATA RESEARCH' : sport === 'NFL' ? 'NFL DATA RESEARCH' : `${sport} · MATCHUP RESEARCH`}</span></header>
+        {activeTab === 'home' ? <Home sport={sport as ScriptSport} onOpen={openMatchup} onResearch={()=>setActiveTab('research')} onAccount={()=>setActiveTab('pricing')}/> : !allowed&&activeTab!=='pricing'&&activeTab!=='account' ? <MembershipNotice status={membership} onAccount={()=>setActiveTab('pricing')}/> : activeTab === 'top-props' ? <TopProps history={history} historyLoading={loading} historySource={nbaResearchSource} historyError={error} onResearch={openTopProp}/> : activeTab === 'halftime' ? <HalftimeEdge /> : activeTab === 'injuries' ? <InjuryCenter /> : activeTab === 'markets' ? <MatchupResearch key={'lines-'+sport} sport={sport as ScriptSport} mode="lines" initialGame={matchup??undefined} onPlayers={()=>setActiveTab('research')}/> : activeTab === 'research' ? (sport==='NBA' ? <>
           <section className="hero gl-analyzer-hero"><div className="eyebrow gold">ADVANCED PLAYER ANALYZER</div><h1>Find your <span className="gold">edge.</span></h1><p>Player prop research, recent hit rates, and game-by-game trends in one clear workspace.</p></section>
           <div className="section-head gl-analyzer-heading"><div><h2>Player Prop Analyzer</h2></div><span className="data-count" role="status" aria-live="polite">{loading ? 'Loading verified player history…' : error ? players.length ? 'Data partially unavailable' : 'Data unavailable' : `${players.length} players available`}</span></div>
           {nbaResearchSource && <p className="gl-analyzer-source" role="status">{nbaResearchSource}</p>}
