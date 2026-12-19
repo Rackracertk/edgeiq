@@ -1,4 +1,4 @@
-# NBA Top Props
+# NBA and NFL Top Props
 
 The Top Props destination is independent from Player Props / Find your edge.
 It automatically loads the selected ET slate, current roster, current injury
@@ -52,3 +52,7 @@ Click "Why this prop?" to see the evidence, then "Open player analyzer" to
 preselect the player, game, stat, over side and exact analysis threshold in
 the original advanced analyzer. Search by player or team, filter stat and
 line sources, and expand watchlist or unqualified players to see coverage.
+
+## NFL mode
+
+Choose NFL on the Top Props page. NFL ranks the strongest supported angle per current-roster player from the published completed-game NFL cache, with a pregame-only slate. The model requires eight current-team appearances, at least five recent opportunity observations, and a stable position-specific workload (passing attempts, carries, targets, tackles or kicking points). Positional comparisons use quarterback, running back, wide receiver, tight end, defensive line, linebacker, defensive back and kicker groups. Each opponent's stat allowance is based on observed per-position game totals (longest-play categories use per-game maximum), with at least four games and ten comparable defenses. Historical positions come from the box score or a same-team current roster match; unknown values are never filled with zero. L5, L10 and up-to-20 observations, actual counts, matchup allowance, role and availability are visible. Standard verified quotes must meet the existing quote gates. Benchmarks near typical recent production are not book lines. The daily publisher refreshes the NFL history file alongside existing rosters and game research. The player analyzer receives the exact player, category and threshold from an expanded card.

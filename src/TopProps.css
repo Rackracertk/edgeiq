@@ -3,3 +3,7 @@
 @media(max-width:1230px){.tp-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tp-controls{grid-template-columns:1fr 1fr}.tp-missing-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.tp-grid{grid-template-columns:1fr}.tp-summary{grid-template-columns:repeat(2,1fr)}.tp-hero{align-items:flex-start;flex-direction:column}.tp-list-head{align-items:flex-start;flex-direction:column}.tp-missing-grid{grid-template-columns:1fr}.tp-controls{grid-template-columns:1fr 1fr}.tp-controls input,.tp-controls select{font-size:12px}.tp-card{padding:12px}}
 .tp-watchlist{margin:20px 0;border:1px solid #49573f;background:#18251d;border-radius:10px;padding:12px}.tp-watchlist>.tp-expand{border:0}.tp-watchlist>.tp-note{font-size:12px;color:#b8c5b1;line-height:1.5;margin:6px 0 12px}.tp-card.watch{border-top-color:#69755e}.tp-watch-tag{color:#e1d7b6;background:#4b4734;border-radius:4px;padding:4px 6px;font-weight:700}
+
+.tp-league{display:flex;gap:8px;margin:12px 0}.tp-league button{background:#10291e;border:1px solid #375746;color:#c5dcd0;font-weight:800;border-radius:9px;padding:10px 24px;cursor:pointer}.tp-league button.active{background:#ffb612;color:#152619;border-color:#ffb612}.tp-league button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+@media(min-width:1231px){.tp-nfl-controls{grid-template-columns:145px minmax(140px,1fr) minmax(150px,1fr) minmax(130px,.8fr) minmax(160px,1fr)}}

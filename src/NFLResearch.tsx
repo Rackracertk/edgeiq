@@ -78,6 +78,16 @@ export default function NFLResearch({ onUpgrade, onResearchChange, initialSelect
           }
           return
         }
+        // Reuse the same completed-game publication as NFL Top Props when available.
+        try {
+          const response=await fetch('/edgeiq-nfl-top-history.json',{cache:'no-store'})
+          if(!response.ok)throw Error('Missing published history')
+          const data=await response.json() as {schemaVersion:number;generatedAt:string;rows:RecordRow[]}
+          const stamp=Date.parse(data.generatedAt)
+          if(data.schemaVersion!==1||!Array.isArray(data.rows)||!data.rows.length||!Number.isFinite(stamp)||stamp>Date.now()+60000||Date.now()-stamp>36*3600000)throw Error('Stale published history')
+          if(!cancelled)setRows(data.rows)
+          return
+        } catch { /* Existing live historical fallback below. */ }
         const end = new Date()
         const seasonYear = end.getMonth() >= 7 ? end.getFullYear() : end.getFullYear() - 1
         const start = new Date(seasonYear, 8, 1)

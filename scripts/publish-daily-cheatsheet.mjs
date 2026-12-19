@@ -1,3 +1,4 @@
+import {nflTopHistoryPublication} from './nfl-top-history.mjs'
 import { verifyPickMarkets } from '../src/analytics/verifiedMarkets.ts'
 import { fetchPropLineQuotes } from './propline-odds.mjs'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
@@ -408,6 +409,8 @@ async function run() {
     }
     await writeFile('public/edgeiq-nba-history.json',JSON.stringify(nbaResearchPublication)+'\n')
   }
+  const nflTopHistory=nflTopHistoryPublication(cache,result.generatedAt)
+  if(nflTopHistory)await writeFile('public/edgeiq-nfl-top-history.json',JSON.stringify(nflTopHistory)+'\n')
   await writeFile('public/edgeiq-current-rosters.json',JSON.stringify({
     schemaVersion:1,generatedAt:result.generatedAt,publishedDateET:TODAY,
     source:'ESPN current team rosters, validated for all upcoming teams',

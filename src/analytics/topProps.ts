@@ -18,7 +18,7 @@ const definitions={
 } as const
 export const TOP_PROP_CATEGORIES=Object.values(definitions).map(x=>x[0])
 type Category=typeof TOP_PROP_CATEGORIES[number]
-type MainLine={category:Category;line:number;books:string[];book:string;observedAt:string;odds:number}
+export type MainLine={category:string;line:number;books:string[];book:string;observedAt:string;odds:number}
 type Grade=NonNullable<ReturnType<typeof matchupGrade>>
 type Samples=ReturnType<typeof sample>
 export type TopProp={player:ResearchPlayer;game:Fixture;opponent:Participant;category:Category;line:number;market:MainLine|null;score:number;strength:'qualified'|'watch';grade:Grade;leagueAllowed:number;rolePercentile:number;minutes:number;minutesChange:number;last5:Samples;last10:Samples;last20:Samples;season:Samples;volume:{label:string;value:number}|null;components:{form:number;matchup:number;role:number;stability:number}}
@@ -36,10 +36,10 @@ export function standardReference(vals:number[]):number|null {
  if(vals.length<10)return null
  return Math.floor((median(vals)+vals.reduce((s,v)=>s+v,0)/vals.length)/2)+0.5
 }
-export function mainLineForPlayer(offers:BoardOffer[],player:ResearchPlayer,game:Fixture,now:number):MainLine[] {
- const groups=new Map<Category,Map<string,BoardOffer>>()
+export function mainLineForPlayer(offers:BoardOffer[],player:ResearchPlayer,game:Fixture,now:number,marketDefinitions:Record<string,readonly [string,number]>=definitions):MainLine[] {
+ const groups=new Map<string,Map<string,BoardOffer>>()
  for(const o of offers){
-  const def=definitions[o.market as keyof typeof definitions]
+  const def=marketDefinitions[o.market]
   if(!def||o.game.id!==game.id||normalizedName(o.player)!==normalizedName(player.name)||o.binary||!o.over||!o.under||o.line<def[1])continue
   if([o.over,o.under].some(q=>{const t=Date.parse(q.observedAt);return !Number.isFinite(t)||t<now-15*60000||t>now+60000||q.participantId&&q.participantId!==player.id}))continue
   if(Math.abs(Date.parse(o.over.observedAt)-Date.parse(o.under.observedAt))>5*60000)continue
