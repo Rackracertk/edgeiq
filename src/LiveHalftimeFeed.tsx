@@ -8,7 +8,7 @@ type Game = { id: string; label: string; status: string; period: number; clock: 
 type Athlete = { id: string; name: string; team: string; values: Record<string, number>; minutes: number | null; fouls: number | null }
 type LiveGame = Game & { athletes: Athlete[]; boxscoreUnavailable?: boolean }
 const endpoints: Record<Sport, string> = { NBA: 'basketball/nba', NFL: 'football/nfl' }
-const nbaProps = ['Points', 'Rebounds', 'Assists', 'PRA', 'Points + Assists', 'Points + Rebounds', 'Assists + Rebounds', '3PT Made', 'Steals', 'Blocks', 'Steals + Blocks']
+const nbaProps = ['Points', 'Rebounds', 'Assists', 'PRA', 'Points + Assists', 'Points + Rebounds', '3PT Made', 'Steals', 'Blocks', 'Steals + Blocks']
 const nflProps = ['Passing Yards', 'Pass Completions', 'Passing TD', 'Interceptions', 'Rushing Yards', 'Rushing Attempts', 'Receiving Yards', 'Receptions', 'Sacks']
 const toNumber = (v: unknown, signed=false): number | null => {
   if (typeof v !== 'string' && typeof v !== 'number') return null

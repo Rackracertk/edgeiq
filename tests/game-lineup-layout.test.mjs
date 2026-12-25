@@ -2,12 +2,13 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const read=p=>readFileSync(new URL('../src/'+p,import.meta.url),'utf8')
-test('NBA player props opens Find your edge directly and never mounts the removed hub or accordion',()=>{
- const app=read('App.tsx')
- assert.match(app,/Find your <span className="gold">edge\.<\/span>/)
- assert.match(app,/<GameLineupBrowser /)
- assert.doesNotMatch(app,/<GameResearchHub|<summary>Advanced player analyzer|!advancedResearch/)
- assert.match(app,/if\(!needsNBAHistory\)return/)
+test('player props open the simplified shared market board directly',()=>{
+ const app=read('App.tsx'),board=read('MarketBoard.tsx')
+ assert.match(app,/<MarketBoard /)
+ assert.doesNotMatch(app,/<GameResearchHub|<GameLineupBrowser|<AutoPropBoard/)
+ assert.match(board,/All games/)
+ assert.match(board,/marketsFor\(sport,platform\)/)
+ assert.match(board,/aria-expanded=/)
 })
 test('lineup player cards are game-specific and expose five starters over six visible backups',()=>{
  const src=read('GameLineupBrowser.tsx'),css=read('GameLineupBrowser.css')

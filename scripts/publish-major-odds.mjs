@@ -1,5 +1,6 @@
 import {mkdir,writeFile,readFile} from 'node:fs/promises'
 import {pathToFileURL} from 'node:url'
+import {findMarket,platformBook} from '../src/analytics/sportsbookMarkets.ts'
 const football={"player_pass_yds":"Passing Yards","player_rush_yds":"Rushing Yards","player_reception_yds":"Receiving Yards","player_receptions":"Receptions","player_pass_tds":"Passing TDs","player_pass_completions":"Passing Completions","player_rush_attempts":"Rushing Attempts","player_sacks":"Sacks","player_pass_attempts":"Passing Attempts","player_pass_interceptions":"Interceptions Thrown","player_pass_longest_completion":"Longest Completion","player_rush_longest":"Longest Rush","player_reception_longest":"Longest Reception","player_rush_tds":"Rushing TDs","player_reception_tds":"Receiving TDs","player_pass_rush_yds":"Passing + Rushing Yards","player_rush_reception_yds":"Rushing + Receiving Yards","player_pass_rush_reception_yds":"Passing + Rushing + Receiving Yards","player_rush_reception_tds":"Rushing + Receiving TDs","player_pass_rush_reception_tds":"Passing + Rushing + Receiving TDs","player_pass_yds_q1":"1st Quarter Passing Yards","player_solo_tackles":"Solo Tackles","player_assists":"Assisted Tackles","player_tackles_assists":"Tackles","player_defensive_interceptions":"Defensive Interceptions","player_field_goals":"Field Goals Made","player_pats":"Extra Points Made","player_kicking_points":"Kicking Points"}
 const basketball={"player_points":"Points","player_rebounds":"Rebounds","player_assists":"Assists","player_threes":"3-Pointers Made","player_points_rebounds_assists":"PRA","player_points_assists":"Points + Assists (PA)","player_points_rebounds":"Points + Rebounds (PR)","player_rebounds_assists":"Assists + Rebounds (AR)","player_steals":"Steals","player_blocks":"Blocks","player_blocks_steals":"Steals + Blocks (SB)","player_turnovers":"Turnovers","player_field_goals":"Field Goals Made","player_frees_made":"Free Throws Made","player_frees_attempts":"Free Throw Attempts","player_points_q1":"1st Quarter Points","player_rebounds_q1":"1st Quarter Rebounds","player_assists_q1":"1st Quarter Assists","player_fantasy_points":"Fantasy Points"}
 const soccer={"player_shots":"Shots","player_shots_on_target":"Shots on Target","player_assists":"Assists"}
@@ -87,13 +88,13 @@ async function main(){
   if(!canPay(cost))return null
   reserved+=cost // reserve maximum before request; failures never reopen the allowance
   try{
-   const result=await request(path,{regions:'us',markets:markets.join(','),oddsFormat:'american',dateFormat:'iso'})
+   const result=await request(path,{regions:'us2,us_ex',bookmakers:'hardrockbet,hardrockbet_fl,kalshi',markets:markets.join(','),oddsFormat:'american',dateFormat:'iso'})
    remaining=result.remaining
    spent+=result.cost??cost
    return result.body
   }catch(e){issues.push(path.split('/').slice(0,2).join('/')+': '+e.message);return null}
  }
- const add=(config,e)=>{const quotes=normalizeQuotes(e,config);if(quotes.length)games.push({sport:config.sport,home:e.home_team,away:e.away_team,time:e.commence_time,quotes})}
+ const add=(config,e)=>{const quotes=normalizeQuotes(e,config).filter(q=>{const book=platformBook(q.book);return !!book&&(Object.hasOwn(gameMarkets,q.market)||!!findMarket(config.sport,book,q.market))});if(quotes.length)games.push({sport:config.sport,home:e.home_team,away:e.away_team,time:e.commence_time,quotes})}
  // League-wide moneylines first, then spread/total expansion; one league call covers all its games.
  if(mode!=='props')for(const config of configs){
   if(!canPay(1))break
@@ -110,7 +111,7 @@ async function main(){
  for(let round=0;queues.some(q=>q.events.length>round);round++){
   let progressed=false
   for(const {config,events} of queues){
-   const event=events[round],markets=(customKeys.length?[...new Set(customKeys)].filter(k=>Object.hasOwn(config.markets,k)):Object.keys(config.markets)).slice(0,Math.min(customKeys.length?60:propCount,cap-reserved))
+   const event=events[round],markets=(customKeys.length?[...new Set(customKeys)].filter(k=>Object.hasOwn(config.markets,k)):Object.keys(config.markets)).filter(k=>findMarket(config.sport,'hardrock',k)||findMarket(config.sport,'kalshi',k)).slice(0,Math.min(customKeys.length?60:propCount,cap-reserved))
    if(!event||!markets.length||!canPay(markets.length))continue
    progressed=true
    const response=await pay('sports/'+config.key+'/events/'+encodeURIComponent(event.id)+'/odds',markets)
@@ -124,7 +125,7 @@ async function main(){
   if(Array.isArray(list))for(const event of list.filter(upcoming))add(config,event)
  }
  let previous=[]
- try{const old=JSON.parse(await readFile('public/edgeiq-major-odds.json','utf8'));if(old.schemaVersion===1)previous=old.games}catch{}
+ try{const old=JSON.parse(await readFile('public/edgeiq-major-odds.json','utf8'));if(old.schemaVersion===1)previous=old.games.map(g=>({...g,quotes:g.quotes.filter(q=>{const book=platformBook(q.book);return !!book&&(Object.hasOwn(gameMarkets,q.market)||!!findMarket(g.sport,book,q.market))})}))}catch{}
  const merged=mergeSnapshots(previous,games)
  console.log('Credit ceiling:',cap,'reserved:',reserved,'provider-reported cost:',spent,'remaining:',remaining,'matches:',merged.length,'issues:',issues)
  if(!games.length)throw Error('No fresh matching offers received; check provider coverage, quota and event time')

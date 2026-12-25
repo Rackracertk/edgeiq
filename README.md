@@ -1,6 +1,6 @@
 # EDGEIQ Sports Intelligence
 
-An independent NBA/NFL historical research dashboard built with React, TypeScript and Vite. Existing research UI includes player search, game logs, over/under hit rates and historical defensive comparisons. **This is research, not a forecast of betting outcomes.**
+An independent multi-sport historical research dashboard built with React, TypeScript and Vite. The player board uses documented Kalshi and Hard Rock Bet market types, with source-specific thresholds, player search, game logs and historical comparisons. See [market catalog and price source details](docs/KALSHI_HARD_ROCK.md). **This is research, not a forecast of betting outcomes.**
 
 ## Launch readiness
 - `edgeiq-player-search-fix`: prior locally working NBA/NFL research version.

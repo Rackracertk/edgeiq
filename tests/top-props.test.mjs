@@ -48,8 +48,8 @@ test('best angle uses specific positional allowance, current-team form, unique p
  assert.equal(board.unqualified.find(x=>x.player.id===injured.id).reason,'Availability risk · Questionable')
  assert.equal(buildTopProps([{...game,state:'post'}],[target],h,null,now).picks.length,0)
 })
-test('the tab and original analyzer coexist; quote and benchmark labels are explicit',()=>{
- const app=readFileSync(new URL('../src/App.tsx',import.meta.url),'utf8'),ui=readFileSync(new URL('../src/TopProps.tsx',import.meta.url),'utf8')
- assert.match(app,/<TopProps history=\{history\}/);assert.match(app,/setProp\(pick.category\);setLine\(pick.line\)/);assert.match(app,/<GameLineupBrowser /)
+test('hit-rate sorting is now in the source-scoped board; reference labels stay explicit',()=>{
+ const board=readFileSync(new URL('../src/MarketBoard.tsx',import.meta.url),'utf8'),ui=readFileSync(new URL('../src/TopProps.tsx',import.meta.url),'utf8')
+ assert.match(board,/L10 hit rate/);assert.match(board,/An entered line is a research reference, not a quoted offer/);assert.match(board,/Quoted only/)
  assert.match(ui,/Verified standard lines only/);assert.match(ui,/Not a live book line/);assert.match(ui,/without a qualifying angle/);assert.match(ui,/research watchlist/)
 })
