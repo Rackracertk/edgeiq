@@ -1,5 +1,5 @@
 # EDGEIQ source-scoped market board
-Reviewed December 25, 2026. The public app now opens one market research board, with a Kalshi / Hard Rock Bet selector, games, player search, team/position filters and one expandable row per matched athlete. Historical hit-rate sorting replaces the cluttered standalone Top Props interface. Account, membership gate, injury center and live box-score research remain accessible. The legacy analytics modules remain in the repository to keep data publishers and existing research calculations compatible.
+Reviewed December 25, 2026. The public app now opens one market research board, with a Kalshi / Hard Rock Bet selector, games, player search, team/position filters and one row per matched athlete that opens a dedicated research page. Historical hit-rate sorting replaces the cluttered standalone Top Props interface. Account, membership gate, injury center and live box-score research remain accessible. The legacy analytics modules remain in the repository to keep data publishers and existing research calculations compatible.
 
 ## Market type source register
 The narrowed list in `src/analytics/sportsbookMarkets.ts` describes documented market types, not a guarantee of any player, event, threshold, settlement rule or location's current offering. Where source pages describe a sport generally, league coverage is intentionally conservative.
@@ -31,3 +31,6 @@ Only valid open, fresh, event-matched market rows with actual native cents are r
 
 ## Validation
 `npm run build`, `npm run lint`, `npm test`. Tests exercise the narrower source catalog, source isolation, line conversion and freshness, push handling, and missing observations. The live deployed price feeds are not validated merely by a passing build.
+
+## Dedicated player research workspace
+Selecting a player opens a full research page rather than an inline expansion. The player remains selected while switching eligible source-specific prop tabs. The chart and visible game log have synchronized L5, L10, L20 and All windows; NBA/NFL also expose H2H when the scheduled opponent has a recognized team identity. H2H is based solely on matching observed opponents, not projections. The plot uses one signed scale for the zero baseline, actual game values and entered or quoted reference line, including negative yardage. A single distinct fresh quoted line can be preselected; multiple alternative lines require selection. Manual lines remain clearly differentiated from actual quotes. The mobile plot and game log scroll independently when necessary. The NBA/NFL player portraits reuse the existing ESPN ID-based image convention, with initials when not available.

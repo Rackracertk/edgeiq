@@ -8,7 +8,8 @@ test('player props open the simplified shared market board directly',()=>{
  assert.doesNotMatch(app,/<GameResearchHub|<GameLineupBrowser|<AutoPropBoard/)
  assert.match(board,/All games/)
  assert.match(board,/marketsFor\(sport,platform\)/)
- assert.match(board,/aria-expanded=/)
+ assert.match(board,/aria-label=\{'Research '\+p.name\}/)
+ assert.match(board,/Back to players/)
 })
 test('lineup player cards are game-specific and expose five starters over six visible backups',()=>{
  const src=read('GameLineupBrowser.tsx'),css=read('GameLineupBrowser.css')

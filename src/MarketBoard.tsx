@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState} from 'react'
+import {useEffect,useMemo,useRef,useState} from 'react'
 import {leagues,normalizeEvents,sportLabel,clean,type Fixture,type ScriptSport} from './analytics/scriptSports'
 import {marketsFor,hardRockOffers,kalshiOffers,kalshiProviderOffers,marketLineText,priceText,outcome,summarize,type MarketOffer,type Platform,type Market,type GameValue,type LineSpec,type BetSide,type MajorSnapshot,type KalshiSnapshot} from './analytics/sportsbookMarkets'
 import {getNBAGamePropValue,type NBAPlayerGame} from './analytics/nbaData'
@@ -10,9 +10,12 @@ import {usePlayerInjury} from './usePlayerInjury'
 import {buildDefenseRankings} from './analytics/defensiveMatchups'
 import {matchupGrade} from './analytics/gameResearch'
 import {nflPosition,nflPositionAllowance,mergeNFLRows,NFL_TOP_PROP_CATEGORIES} from './analytics/nflTopProps'
-import {teamName} from './analytics/teamDirectory'
+import {teamFor,teamName} from './analytics/teamDirectory'
 import {usingLicensedFeed,getVerifiedFeed} from './verifiedFeed'
 import './MarketBoard.css'
+import './PlayerDetail.css'
+import PlayerStatChart from './PlayerStatChart'
+import {chartWindow,headToHead,uniqueQuotedLine} from './analytics/playerChart'
 
 type NBAHistory=Record<string,NBAPlayerGame[]>
 type Player={key:string;name:string;id?:string;team:string;teamId:string;position:string;game:Fixture;offers:MarketOffer[]}
@@ -102,12 +105,23 @@ function Rate({values,n,spec}:{values:GameValue[];n:number;spec:LineSpec|null}){
  const r=summarize(values,n,spec)
  return <span className="mb-rate"><strong>{r.rate===null?'—':r.hits+'/'+r.n}</strong><small>{r.rate===null?r.n+'/'+n+' games':r.rate+'%'}</small>{r.rate!==null&&<span className="mb-track"><i style={{width:r.rate+'%'}}/></span>}</span>
 }
-function PlayerDetail({player,market,spec,values,sport,history,nfl,loading,platform,onOffer,onSaveResearch}:{player:Player;market:Market;spec:LineSpec|null;values:GameValue[];sport:ScriptSport;history:NBAHistory;nfl:NFLHistoryRow[];loading:boolean;platform:Platform;onOffer:(q:MarketOffer)=>void;onSaveResearch:(r:SaveResearch|null)=>void}){
+function PlayerPortrait({player,sport,large=false}:{player:Player;sport:ScriptSport;large?:boolean}){
+ const [failed,setFailed]=useState(false)
+ const photo=player.id&&['NBA','NFL'].includes(sport)&&!failed
+ return <span className={'pd-portrait '+(large?'large':'')}><span>{initial(player.name)}</span>{photo&&<img src={'https://a.espncdn.com/i/headshots/'+sport.toLowerCase()+'/players/full/'+encodeURIComponent(player.id!)+'.png'} loading="lazy" alt="" onError={()=>setFailed(true)}/>}</span>
+}
+function PlayerDetail({player,market,catalog,spec,values,sport,history,nfl,loading,platform,manual,side,onMarket,onManual,onSide,onOffer,onSaveResearch,onBack,historyStamp}:{player:Player;market:Market;catalog:Market[];spec:LineSpec|null;values:GameValue[];sport:ScriptSport;history:NBAHistory;nfl:NFLHistoryRow[];loading:boolean;platform:Platform;manual:string;side:BetSide;onMarket:(id:string)=>void;onManual:(line:string)=>void;onSide:(side:BetSide)=>void;onOffer:(q:MarketOffer)=>void;onSaveResearch:(r:SaveResearch|null)=>void;onBack:()=>void;historyStamp:string}){
  const injury=usePlayerInjury(sport==='NFL'?'NFL':'NBA',sport==='NBA'||sport==='NFL'?player.id:undefined,player.name,player.team)
- const other=player.game.participants.find(t=>t.id!==player.teamId)
- const avg=summarize(values,10,null)
- const last=values.slice(0,10).reverse()
- const max=Math.max(1,...last.map(r=>Math.abs(r.value)),spec?.line??0)
+ const other=player.teamId?player.game.participants.find(t=>t.id!==player.teamId):undefined
+ const [range,setRange]=useState<number|'all'|'h2h'>(10)
+ const opponentSport=sport==='NBA'||sport==='NFL'?sport:null
+ const h2hAvailable=!!(opponentSport&&other&&teamFor(opponentSport,other.name))
+ const shown=range==='h2h'?opponentSport&&other?headToHead(values,opponentSport,other.name):[]:chartWindow(values,range)
+ const avg=summarize(shown,Math.max(1,shown.length),null)
+ const hits=spec&&shown.length?shown.filter(r=>outcome(r.value,spec)==='hit').length:null
+ const marketOffers=player.offers.filter(o=>o.marketId===market.id)
+ const chosen=market.kind!=='event'&&marketOffers.some(o=>o.side===side&&(market.kind==='binary'||o.line===spec?.line))
+ const reference=spec?(spec.platform==='kalshi'&&market.kind==='number'?spec.line+'+ · '+spec.side:market.kind==='binary'?spec.side:spec.side+' '+spec.line):'No line selected'
  const grade=useMemo(()=>{
   if(!other||!player.position||!market.history)return null
   const cutoff=Math.min(Date.now(),Date.parse(player.game.date))
@@ -119,17 +133,35 @@ function PlayerDetail({player,market,spec,values,sport,history,nfl,loading,platf
   if((sport==='NBA'||sport==='NFL')&&player.id&&spec&&market.history&&market.kind==='number'&&spec.platform==='hardrock'&&(spec.side==='over'||spec.side==='under'))onSaveResearch({sport,playerId:player.id,playerName:player.name,statCategory:market.history,line:spec.line,direction:spec.side})
   else onSaveResearch(null)
  },[sport,player.id,player.name,spec?.line,spec?.side,spec?.platform,market.history,market.kind,onSaveResearch])
- return <div className="mb-detail">
- <div className="mb-detail-head"><div className="mb-avatar large">{initial(player.name)}</div><div><h3>{player.name}</h3><span>{[player.team,player.position,other?'vs '+other.name:''].filter(Boolean).join(' · ')}</span></div></div>
- <div className="mb-detail-section"><div className="mb-section-title"><h4>{market.label}</h4><small>{spec?(spec.platform==='kalshi'?(market.kind==='binary'?spec.side:spec.line+'+ · '+spec.side):spec.side+' '+(market.kind==='binary'?'':spec.line)):'No research line selected'}</small></div>
- <div className="mb-offers">{player.offers.filter(o=>o.marketId===market.id).map(o=><button type="button" key={o.id} onClick={()=>onOffer(o)} className="mb-offer"><span>{marketLineText(o)}</span><strong>{priceText(o)}</strong><small>{o.unit==='cents'?'Native contract':o.book??'Provider odds'}{platform==='kalshi'&&o.unit==='american'?' · provider odds':''} · {stamp(o.observedAt)}</small></button>)}</div>
- {!player.offers.some(o=>o.marketId===market.id)&&<p className="mb-help">No current {bookName(platform)} price published for this player. Enter the exact line from the platform to research it.</p>}
- <div className="mb-detail-metrics"><div><small>L5 hits</small><Rate values={values} n={5} spec={spec}/></div><div><small>L10 hits</small><Rate values={values} n={10} spec={spec}/></div><div><small>L10 average</small><strong>{num(avg.average)}</strong><small>{avg.n} recorded games</small></div></div>
- {last.length?<><div className="mb-chart" role="img" aria-label="Recent game results oldest to newest">{last.map(r=><div key={r.gameId} className="mb-bar-cell"><b>{num(r.value)}</b><span className={'mb-bar '+(spec?outcome(r.value,spec):'neutral')} style={{height:Math.max(3,Math.abs(r.value)/max*82)+'px'}}/><small>{showDate(r.date)}</small></div>)}</div><p className="mb-help">Oldest → newest · green hit · red miss · gray push. Historical results, not probabilities.</p></>:<p className="mb-help">{loading?'Loading historical data…':'No verified completed-game sample for this market.'}</p>}
+
+ return <section className="pd-page" aria-label="Player research">
+ <button className="pd-back" onClick={onBack}>‹ Back to players</button>
+ <div className="pd-header">
+  <div className="pd-identity"><PlayerPortrait key={player.key} player={player} sport={sport} large/><div><div className="pd-player-meta">{[sportLabel(sport),player.team,player.position].filter(Boolean).join(' · ')}</div><h1>{player.name}</h1><h2>{market.label}</h2></div></div>
+  <div className="pd-matchup"><span>{player.game.state==='pre'?'Upcoming matchup':'Matchup'}</span><div>{player.game.participants.map(t=><span key={t.id}><TeamLogo team={t}/><b>{t.short||t.name}</b></span>)}</div><small>{stamp(player.game.date)}</small></div>
  </div>
- <div className="mb-detail-section mb-context"><div><small>Injury status</small><strong>{injury??'Not verified'}</strong></div><div><small>Opponent defense</small><strong>{grade?.text??'No comparable sample'}</strong>{grade&&<small>{grade.note}</small>}</div>{sport==='NBA'&&<div><small>Recent playing time</small><strong>{values.length&&values.slice(0,5).some(r=>r.minutes!==undefined)?num(values.slice(0,5).reduce((a,r)=>a+(r.minutes??0),0)/values.slice(0,5).filter(r=>r.minutes!==undefined).length)+' min':'—'}</strong><small>Recorded, not projected</small></div>}</div>
- {values.length>0&&<details className="mb-log"><summary>Game log ({values.length} games)</summary><div className="table-wrap"><table><thead><tr><th>Date</th><th>Opponent</th><th>Result</th>{spec&&<th>Outcome</th>}</tr></thead><tbody>{values.slice(0,20).map(r=><tr key={r.gameId}><td>{showDate(r.date)}</td><td>{r.opponent??'—'}</td><td>{num(r.value)}</td>{spec&&<td>{outcome(r.value,spec)}</td>}</tr>)}</tbody></table></div></details>}
+ <div className="pd-tabs" aria-label="Player prop categories">{catalog.map(m=><button type="button" key={m.id} aria-pressed={m.id===market.id} className={m.id===market.id?'active':''} onClick={()=>onMarket(m.id)}>{m.label}</button>)}</div>
+ <div className="pd-layout">
+  <div className="pd-primary">
+   <section className="pd-card pd-line-card"><div className="pd-card-title"><h3>{bookName(platform)} line</h3><span className={'pd-status '+(chosen?'quoted':'')}>{chosen?'Matching published price':'Research reference'}</span></div>
+    {market.kind!=='event'?<div className="pd-line-controls">
+     {market.kind==='number'&&<label className="mb-input">{platform==='kalshi'?'Threshold (e.g. 20+)':'Line (e.g. 19.5)'}<input type="number" min="0" step="any" placeholder="Enter exact line" value={manual} onChange={e=>onManual(e.target.value)}/></label>}
+     <div className="mb-input"><span>{platform==='kalshi'||market.kind==='binary'?'Contract side':'Side'}</span><div className="mb-segment">{(platform==='kalshi'||market.kind==='binary'?['yes','no']:['over','under']).map(s=><button key={s} onClick={()=>onSide(s as BetSide)} aria-pressed={side===s} className={side===s?'chosen':''}>{s==='yes'?'Yes':s==='no'?'No':s==='over'?'Over':'Under'}</button>)}</div></div>
+     <div className="pd-current-line"><span>Selected line</span><strong>{reference}</strong></div>
+    </div>:<p className="mb-help">This market requires event-specific settlement data; no historical outcome is inferred.</p>}
+    {marketOffers.length>0?<div className="pd-quotes"><span className="pd-small-label">{market.kind==='event'?'Published prices':'Published prices · choose an exact line'}</span><div className="mb-offers">{marketOffers.map(o=><button type="button" key={o.id} disabled={market.kind==='event'} aria-pressed={market.kind!=='event'&&o.side===side&&(market.kind==='binary'||o.line===spec?.line)} onClick={()=>onOffer(o)} className="mb-offer"><span>{marketLineText(o)}</span><strong>{priceText(o)}</strong><small>{o.unit==='cents'?'Native contract':o.book??'Provider odds'}{platform==='kalshi'&&o.unit==='american'?' · provider odds':''} · {stamp(o.observedAt)}</small></button>)}</div></div>:<p className="mb-help">No fresh {bookName(platform)} price published for this player. {market.kind==='number'?'Enter an exact line from the platform to research it.':''}</p>}
+   </section>
+   <section className="pd-card pd-stat-card"><div className="pd-card-title"><h3>Statistics</h3><div className="pd-range" aria-label="Game history range">{([5,10,20,'all',...(h2hAvailable?['h2h' as const]:[])] as const).map(n=><button type="button" key={n} className={range===n?'active':''} aria-pressed={range===n} onClick={()=>setRange(n)}>{n==='all'?'All':n==='h2h'?'H2H':'L'+n}</button>)}</div></div>
+    <div className="pd-metrics"><div><span>L5 hits</span><Rate values={values} n={5} spec={spec}/></div><div><span>L10 hits</span><Rate values={values} n={10} spec={spec}/></div><div><span>{range===10?'L10 average':'Selected average'}</span><strong>{num(avg.average)}</strong><small>{shown.length} recorded games</small></div></div>
+    <div className="pd-chart-heading"><div><strong>{market.label} by game</strong><small>{shown.length} completed games{range==='h2h'&&other?' vs '+other.short:''} · oldest to newest</small></div>{hits!==null&&<div className="pd-window-hit"><b>{hits}/{shown.length}</b><small>hits in view</small></div>}</div>
+    {shown.length?<><PlayerStatChart values={shown} spec={spec} label={market.label} sport={sport}/><div className="pd-legend">{spec?<><span><i className="hit"/>Hit</span><span><i className="miss"/>Miss</span>{spec.platform==='hardrock'&&(spec.side==='over'||spec.side==='under')&&<span><i className="push"/>Push</span>}<span><i className="line"/>Reference: {num(spec.line)}</span></>:<span><i className="neutral"/>Recorded result · select a line to compare</span>}</div></>:<div className="pd-no-chart">{loading?'Loading historical data…':'No verified completed-game sample for this market.'}</div>}
+   </section>
+   <section className="pd-card pd-log-card"><div className="pd-card-title"><h3>Game log</h3><small>{shown.length} recorded games</small></div>{shown.length?<div className="table-wrap"><table className="pd-log"><thead><tr><th>Date</th><th>Opponent</th>{sport==='NBA'&&<th>Minutes</th>}<th>{market.label}</th>{spec&&<th>Outcome</th>}</tr></thead><tbody>{shown.map(r=><tr key={r.gameId}><td>{showDate(r.date)}</td><td>{r.opponent??'—'}</td>{sport==='NBA'&&<td>{num(r.minutes??null)}</td>}<td><b>{num(r.value)}</b></td>{spec&&<td><span className={'pd-outcome '+outcome(r.value,spec)}>{outcome(r.value,spec)}</span></td>}</tr>)}</tbody></table></div>:<p className="mb-help">No game results available.</p>}</section>
+  </div>
+  <aside className="pd-context"><section className="pd-card"><div className="pd-card-title"><h3>Matchup context</h3></div><div className="pd-context-row"><span>Injury status</span><strong>{injury??'Not verified'}</strong></div><div className="pd-context-row"><span>Opponent defense{other?' · '+other.short:''}</span><strong>{grade?.text??'No comparable sample'}</strong>{grade&&<small>{grade.note}</small>}</div>{sport==='NBA'&&<div className="pd-context-row"><span>Recent playing time</span><strong>{values.length&&values.slice(0,5).some(r=>r.minutes!==undefined)?num(values.slice(0,5).reduce((a,r)=>a+(r.minutes??0),0)/values.slice(0,5).filter(r=>r.minutes!==undefined).length)+' min':'—'}</strong><small>Last 5 recorded games, not projected</small></div>}</section>
+  <section className="pd-card"><div className="pd-card-title"><h3>Data coverage</h3></div><div className="pd-context-row"><span>Historical sample</span><strong>{values.length} games</strong><small>{historyStamp?'Published '+stamp(historyStamp)+(exactAge(historyStamp,36*3600000)?'':' · older snapshot'):'Observed completed-game data when available'}</small></div><div className="pd-context-row"><span>Market source</span><strong>{bookName(platform)}</strong><small>{platform==='kalshi'?'Yes hits at or above the threshold; No below.':'Over/Under uses the exact line; equal values push.'}</small><a className="pd-source" href={sourceUrl(platform)} target="_blank" rel="noreferrer">View platform ↗</a></div></section><p className="mb-help">Historical results are not predictions. Missing data is never counted as a zero.</p></aside>
  </div>
+ </section>
 }
 
 export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
@@ -140,6 +172,7 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  const [roster,setRoster]=useState<RosterPlayer[]>([]),[rosterLoading,setRosterLoading]=useState(false),[history,setHistory]=useState<NBAHistory>({}),[nflRows,setNflRows]=useState<NFLHistoryRow[]>([]),[historyStamp,setHistoryStamp]=useState(''),[historyLoading,setHistoryLoading]=useState(false)
  const [otherRows,setOtherRows]=useState<Observation[]>([]),[collegeRows,setCollegeRows]=useState<NFLHistoryRow[]>([]),[otherLoading,setOtherLoading]=useState(false),[otherGameId,setOtherGameId]=useState('')
  const [marketId,setMarketId]=useState(catalog[0]?.id??''),[query,setQuery]=useState(''),[team,setTeam]=useState(''),[position,setPosition]=useState(''),[selected,setSelected]=useState(''),[limit,setLimit]=useState(24),[sort,setSort]=useState('coverage'),[onlyOffers,setOnlyOffers]=useState(false)
+ const boardState=useRef<{marketId:string;manual:string;side:BetSide;scrollY:number}|null>(null)
  const [manual,setManual]=useState(''),[side,setSide]=useState<BetSide>(platform==='kalshi'?'yes':'over'),[refresh,setRefresh]=useState(0),[now,setNow]=useState(Date.now())
  const feed=leagues[sport].find(l=>l[0]===league)??leagues[sport][0]
  const market=catalog.find(x=>x.id===marketId)??catalog[0]
@@ -197,12 +230,16 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  const filtered=entries.filter(p=>!!market&&(p.offers.some(o=>o.marketId===market.id)||!onlyOffers&&canResearch(p,market,sport))&&(!query||clean(p.name+' '+p.team+' '+p.position).includes(clean(query)))&&(!team||p.teamId===team)&&(!position||p.position===position))
  .sort((a,b)=>{if(sort==='name')return a.name.localeCompare(b.name);if(sort==='hits'&&spec){const ar=summarize(evidence.get(a.key)??[],10,spec).rate??-1,br=summarize(evidence.get(b.key)??[],10,spec).rate??-1;if(br!==ar)return br-ar}
  const offerCount=(p:Player)=>p.offers.filter(o=>o.marketId===market?.id).length;return Number(offerCount(b)>0)-Number(offerCount(a)>0)||Math.min(10,(evidence.get(b.key)??[]).length)-Math.min(10,(evidence.get(a.key)??[]).length)||a.name.localeCompare(b.name)})
- const current=filtered.find(p=>p.key===selected)
+ const current=entries.find(p=>p.key===selected)
  const setMatch=(id:string)=>{setGameId(id);onSaveResearch(null);setSelected('');setTeam('');setPosition('');setLimit(24)}
  const changeMarket=(id:string)=>{setMarketId(id);onSaveResearch(null);setManual('');const m=catalog.find(x=>x.id===id);setSide(platform==='kalshi'||m?.kind==='binary'?'yes':'over');setSelected('');setLimit(24)}
+ const openPlayer=(p:Player)=>{boardState.current={marketId,manual,side,scrollY:window.scrollY};if(!manual&&market?.kind==='number'){const line=uniqueQuotedLine(p.offers,market.id);if(line!==null)setManual(String(line))}setSelected(p.key);window.scrollTo({top:0,behavior:'instant'})}
+ const backToPlayers=()=>{const saved=boardState.current;boardState.current=null;setSelected('');onSaveResearch(null);if(saved){setMarketId(saved.marketId);setManual(saved.manual);setSide(saved.side);requestAnimationFrame(()=>window.scrollTo({top:saved.scrollY,behavior:'instant'}))}else window.scrollTo({top:0,behavior:'instant'})}
+ const detailMarket=(id:string)=>{if(id===marketId)return;setMarketId(id);const m=catalog.find(x=>x.id===id),line=m?.kind==='number'&&current?uniqueQuotedLine(current.offers,id):null;setManual(line===null?'':String(line));setSide(platform==='kalshi'||m?.kind==='binary'?'yes':'over');onSaveResearch(null)}
  const useOffer=(q:MarketOffer)=>{if(q.line!==null){setManual(String(q.line));setSide(q.side as BetSide)}else if(q.side==='yes'||q.side==='no')setSide(q.side)}
  const refreshAll=()=>{setNow(Date.now());setRefresh(n=>n+1)}
  const matchCount=mode==='games'?offers.length:offers.filter(o=>o.marketId===market?.id).length
+ if(mode==='props'&&current&&market)return <PlayerDetail key={current.key} player={current} market={market} catalog={catalog.filter(m=>m.id===market.id||current.offers.some(o=>o.marketId===m.id)||canResearch(current,m,sport))} spec={spec} values={evidence.get(current.key)??[]} sport={sport} history={history} nfl={nflRows} loading={historyLoading||otherLoading} platform={platform} manual={manual} side={side} onMarket={detailMarket} onManual={setManual} onSide={setSide} onOffer={useOffer} onBack={backToPlayers} onSaveResearch={onSaveResearch} historyStamp={historyStamp}/>
  return <div className="mb-workspace">
  <div className="mb-title"><div><h1>{sportLabel(sport)} {mode==='props'?'player props':'game lines'}</h1><p>{mode==='props'?'Find a player, select a market and review their recent results.':'Choose a matchup to see available winner, spread and total quotes.'}</p></div><button className="mb-secondary" onClick={refreshAll}>↻ Refresh</button></div>
  <section className="mb-panel mb-games"><div className="mb-panel-head"><h2>Games</h2><div className="mb-date"><button aria-label="Previous day" onClick={()=>{setDay(shiftDay(day,-1));setMatch('')}}>‹</button><input type="date" aria-label="Schedule date (Eastern Time)" value={day} onChange={e=>{if(e.target.value){setDay(e.target.value);setMatch('')}}}/><button aria-label="Next day" onClick={()=>{setDay(shiftDay(day,1));setMatch('')}}>›</button></div></div>
@@ -221,11 +258,11 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  </div><p className="mb-help">{market?.kind==='event'?'Historical outcome research is not connected for this event market.':platform==='kalshi'?'A Yes contract hits at or above the entered threshold; No hits below it.':'Over/Under uses the exact entered line; equal values are pushes.'} {market?.kind==='number'?'An entered line is a research reference, not a quoted offer.':''}</p></>:<div className="mb-empty">No documented player markets for this selection.</div>}</section>
  <section className="mb-panel mb-player-panel"><div className="mb-panel-head mb-player-head"><div><h2>Players <span>{filtered.length}</span></h2><small>{historyLoading||otherLoading?'Loading game history…':historyStamp?'Completed-game history · '+stamp(historyStamp)+(exactAge(historyStamp,36*3600000)?'':' · older snapshot'):otherGameId?'Observed matchup history · ESPN':'Select a matchup or player to research available history'}</small></div><div className="mb-table-tools"><label className="mb-check"><input type="checkbox" checked={onlyOffers} onChange={e=>{setOnlyOffers(e.target.checked);setLimit(24)}}/>Quoted only</label><select aria-label="Sort players" value={sort} onChange={e=>setSort(e.target.value)}><option value="coverage">Available data</option><option value="name">Name A–Z</option><option value="hits" disabled={!spec}>L10 hit rate</option></select></div></div>
  <div className="mb-player-table"><div className="mb-table-heading"><span>Player</span><span>{bookName(platform)} line</span><span>Last 5</span><span>Last 10</span><span>L10 avg</span><span/></div>
- {filtered.slice(0,limit).map(p=>{const rows=evidence.get(p.key)??[],off=p.offers.filter(o=>o.marketId===market?.id),avg=summarize(rows,10,null);return <div className="mb-player-wrap" key={keyFor(p)}><button type="button" className={'mb-player-row '+(current?.key===p.key?'open':'')} aria-expanded={current?.key===p.key} onClick={()=>setSelected(s=>s===p.key?'':p.key)}>
- <span className="mb-player-name"><span className="mb-avatar">{initial(p.name)}</span><span><strong>{p.name}</strong><small>{[p.team,p.position].filter(Boolean).join(' · ')||p.game.participants.map(t=>t.short||t.name).join(' vs ')}</small><small className="mb-mobile-quote">{off.length?off.length+' prices':'No published line'}</small></span></span>
+ {filtered.slice(0,limit).map(p=>{const rows=evidence.get(p.key)??[],off=p.offers.filter(o=>o.marketId===market?.id),avg=summarize(rows,10,null);return <div className="mb-player-wrap" key={keyFor(p)}><button type="button" className={'mb-player-row '+(current?.key===p.key?'open':'')} aria-label={'Research '+p.name} onClick={()=>openPlayer(p)}>
+ <span className="mb-player-name"><PlayerPortrait key={p.key} player={p} sport={sport}/><span><strong>{p.name}</strong><small>{[p.team,p.position].filter(Boolean).join(' · ')||p.game.participants.map(t=>t.short||t.name).join(' vs ')}</small><small className="mb-mobile-quote">{off.length?off.length+' prices':'No published line'}</small></span></span>
  <span className="mb-player-quote">{off.length?<><strong>{off.length} price{off.length===1?'':'s'}</strong><small>View exact lines</small></>:<span className="mb-muted">Not published</span>}</span>
- <Rate values={rows} n={5} spec={spec}/><Rate values={rows} n={10} spec={spec}/><span className="mb-average">{num(avg.average)}</span><span className="mb-chevron">{current?.key===p.key?'−':'+'}</span></button>
- {current?.key===p.key&&market&&<PlayerDetail player={p} market={market} spec={spec} values={rows} sport={sport} history={history} nfl={nflRows} loading={historyLoading||otherLoading} platform={platform} onOffer={useOffer} onSaveResearch={onSaveResearch}/>}</div>})}
+ <Rate values={rows} n={5} spec={spec}/><Rate values={rows} n={10} spec={spec}/><span className="mb-average">{num(avg.average)}</span><span className="mb-chevron">›</span></button>
+</div>})}
  {!filtered.length&&<div className="mb-empty"><strong>{rosterLoading||loadState.startsWith('Loading')?'Loading available players…':onlyOffers?'No current quotes match your filters.':games.length?'No players match this market or available roster.':'No games available.'}</strong><p>{onlyOffers?'Turn off Quoted only to explore historical research.':games.length?'Try changing the game, market or filters.':'Choose a different date or refresh the schedule.'}</p></div>}
  </div>{filtered.length>limit&&<button className="mb-more" type="button" onClick={()=>setLimit(n=>n+24)}>Show more players ({filtered.length-limit} remaining)</button>}
  <p className="mb-help mb-table-foot">A dash means there is no complete sample or line. Players without prices are historical research only; roster inclusion is not a confirmed lineup.</p></section>
