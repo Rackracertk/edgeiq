@@ -1,0 +1,36 @@
+# EDGEIQ source-scoped market board
+Reviewed December 25, 2026. The public app now opens one market research board, with a Kalshi / Hard Rock Bet selector, games, player search, team/position filters and one row per matched athlete that opens a dedicated research page. Historical hit-rate sorting replaces the cluttered standalone Top Props interface. Account, membership gate, injury center and live box-score research remain accessible. The legacy analytics modules remain in the repository to keep data publishers and existing research calculations compatible.
+
+## Market type source register
+The narrowed list in `src/analytics/sportsbookMarkets.ts` describes documented market types, not a guarantee of any player, event, threshold, settlement rule or location's current offering. Where source pages describe a sport generally, league coverage is intentionally conservative.
+- Kalshi's sports component categories: https://help.kalshi.com/en/articles/17184676-sports-prop-combo-market-component-legs-liquidity-incentive-program
+- Kalshi NBA combined scoring markets: https://kalshi.com/combos/basketball/nba/pts-reb-ast
+- Kalshi NFL combined rushing/receiving and interceptions: https://kalshi.com/combos/football/nfl/rush-rec-yards and https://kalshi.com/combos/football/nfl/passing-interceptions
+- Kalshi NFL receiving yards / touchdowns and market-specific rules: https://kalshi.com/markets/kxnflrecyds/pro-football-receiving-yards/kxnflrecyds-26dec25bufden
+- Hard Rock NBA market types: https://www.hardrock.bet/sportsbook/basketball/nba/
+- Hard Rock NFL market types: https://www.hardrock.bet/sportsbook/football/nfl/
+- Hard Rock NFL examples (attempts and sacks): https://www.hardrock.bet/news/best-nfl-player-props-for-christmas-eve-christmas-day-with-ariel-epstein/ and https://www.hardrock.bet/news/eagles-vs-cowboys-best-player-props-td-bets-odds-for-thanksgiving-game/
+- Hard Rock baseball: https://www.hardrock.bet/sportsbook/baseball/mlb/
+- Hard Rock basketball, baseball, hockey and soccer: https://www.hardrock.bet/news/a-football-fans-guide-to-betting-the-offseason/
+- Hard Rock fight outcomes: https://www.hardrock.bet/sportsbook/ufc-odds/
+
+Unsupported/fantasy/raw tracking categories are not shown on the public board; historic box-score fields remain available internally for analytics. Some documented event props lack a suitable historical settlement series (e.g. first scorers, anytime touchdowns, special fight outcomes); the app does not infer a result from incomplete box-score fields. NBA/NFL published history supplies data when available, while selecting other matchups loads supported observations from recent ESPN completed games as available. An empty sample is shown as missing, not zero.
+
+## Price source and operation
+The existing manual odds workflow on `main` invokes the production branch script `scripts/publish-major-odds.mjs`. Its bookmaker parameter is now limited to `hardrockbet,hardrockbet_fl,kalshi`. This is a targeted request rather than the old US region request, and the published output and public UI both reject other books and unsupported markets. Florida-specific quotes are kept distinct and explicitly labeled. Coverage and pricing depend on provider entitlement, sport, event, actual source availability and remaining credits.
+Provider list: https://the-odds-api.com/sports-odds-data/bookmaker-apis.html
+Provider request/quota rules: https://the-odds-api.com/liveapi/guides/v4/
+
+No credentials added to client code. Do not trigger quota-consuming requests until the owner confirms the provider's commercial display rights using the existing workflow input. The public board retains the 15-minute exact-match freshness limit and does not invent a quote when the provider has none. Hard Rock prices are American odds. Kalshi provider-normalized odds remain American odds explicitly labelled as provider odds. For integer counting stats, only exact half-point O/U markets may be presented as equivalent Yes/No milestones (e.g. Over 19.5 = 20+ Yes); whole-point O/U may push and are not transformed.
+
+An optional authorized native Kalshi export may be published as `public/edgeiq-kalshi-markets.json`. Its schema:
+```json
+{"schemaVersion":1,"source":"Kalshi","generatedAt":"<ISO observation time>","markets":[{"sport":"NBA","eventId":"<exact ESPN fixture ID>","marketId":"points","participant":"<athlete name>","threshold":20,"yesCents":null,"noCents":null,"observedAt":"<ISO observation time>","status":"open","ticker":"<exact contract ticker>"}]}
+```
+Only valid open, fresh, event-matched market rows with actual native cents are rendered. No native export is bundled or implied connected. A valid native export takes precedence over the same participant, market, threshold and side in provider-normalized prices; otherwise the existing authorized odds snapshot supplies available quotes. Kalshi API reference: https://docs.kalshi.com/getting_started/making_your_first_request. Confirm data display rights before publishing native data.
+
+## Validation
+`npm run build`, `npm run lint`, `npm test`. Tests exercise the narrower source catalog, source isolation, line conversion and freshness, push handling, and missing observations. The live deployed price feeds are not validated merely by a passing build.
+
+## Dedicated player research workspace
+Selecting a player opens a full research page rather than an inline expansion. The player remains selected while switching eligible source-specific prop tabs. The chart and visible game log have synchronized L5, L10, L20 and All windows; NBA/NFL also expose H2H when the scheduled opponent has a recognized team identity. H2H is based solely on matching observed opponents, not projections. The plot uses one signed scale for the zero baseline, actual game values and entered or quoted reference line, including negative yardage. A single distinct fresh quoted line can be preselected; multiple alternative lines require selection. Manual lines remain clearly differentiated from actual quotes. The mobile plot and game log scroll independently when necessary. The NBA/NFL player portraits reuse the existing ESPN ID-based image convention, with initials when not available.
