@@ -16,6 +16,10 @@ import './MarketBoard.css'
 import './PlayerDetail.css'
 import PlayerStatChart from './PlayerStatChart'
 import {chartWindow,headToHead,uniqueQuotedLine} from './analytics/playerChart'
+import {loadInjuryReport,type InjuryData} from './analytics/injuryCenter'
+import {findInjury,shouldExcludeInjury} from './analytics/injuryStatus'
+import {rankResearchLines,type LineCandidate,type LineView,type RankedLine,type MatchupEvidence} from './analytics/researchLines'
+import ResearchLines from './ResearchLines'
 
 type NBAHistory=Record<string,NBAPlayerGame[]>
 type Player={key:string;name:string;id?:string;team:string;teamId:string;position:string;game:Fixture;offers:MarketOffer[]}
@@ -110,7 +114,7 @@ function PlayerPortrait({player,sport,large=false}:{player:Player;sport:ScriptSp
  const photo=player.id&&['NBA','NFL'].includes(sport)&&!failed
  return <span className={'pd-portrait '+(large?'large':'')}><span>{initial(player.name)}</span>{photo&&<img src={'https://a.espncdn.com/i/headshots/'+sport.toLowerCase()+'/players/full/'+encodeURIComponent(player.id!)+'.png'} loading="lazy" alt="" onError={()=>setFailed(true)}/>}</span>
 }
-function PlayerDetail({player,market,catalog,spec,values,sport,history,nfl,loading,platform,manual,side,onMarket,onManual,onSide,onOffer,onSaveResearch,onBack,historyStamp}:{player:Player;market:Market;catalog:Market[];spec:LineSpec|null;values:GameValue[];sport:ScriptSport;history:NBAHistory;nfl:NFLHistoryRow[];loading:boolean;platform:Platform;manual:string;side:BetSide;onMarket:(id:string)=>void;onManual:(line:string)=>void;onSide:(side:BetSide)=>void;onOffer:(q:MarketOffer)=>void;onSaveResearch:(r:SaveResearch|null)=>void;onBack:()=>void;historyStamp:string}){
+function PlayerDetail({player,market,catalog,spec,values,sport,history,nfl,loading,platform,manual,side,onMarket,onManual,onSide,onOffer,onSaveResearch,onBack,historyStamp,currentTeamOnly}:{player:Player;market:Market;catalog:Market[];spec:LineSpec|null;values:GameValue[];sport:ScriptSport;history:NBAHistory;nfl:NFLHistoryRow[];loading:boolean;platform:Platform;manual:string;side:BetSide;onMarket:(id:string)=>void;onManual:(line:string)=>void;onSide:(side:BetSide)=>void;onOffer:(q:MarketOffer)=>void;onSaveResearch:(r:SaveResearch|null)=>void;onBack:()=>void;historyStamp:string;currentTeamOnly?:boolean}){
  const injury=usePlayerInjury(sport==='NFL'?'NFL':'NBA',sport==='NBA'||sport==='NFL'?player.id:undefined,player.name,player.team)
  const other=player.teamId?player.game.participants.find(t=>t.id!==player.teamId):undefined
  const [range,setRange]=useState<number|'all'|'h2h'>(10)
@@ -159,7 +163,7 @@ function PlayerDetail({player,market,catalog,spec,values,sport,history,nfl,loadi
    <section className="pd-card pd-log-card"><div className="pd-card-title"><h3>Game log</h3><small>{shown.length} recorded games</small></div>{shown.length?<div className="table-wrap"><table className="pd-log"><thead><tr><th>Date</th><th>Opponent</th>{sport==='NBA'&&<th>Minutes</th>}<th>{market.label}</th>{spec&&<th>Outcome</th>}</tr></thead><tbody>{shown.map(r=><tr key={r.gameId}><td>{showDate(r.date)}</td><td>{r.opponent??'—'}</td>{sport==='NBA'&&<td>{num(r.minutes??null)}</td>}<td><b>{num(r.value)}</b></td>{spec&&<td><span className={'pd-outcome '+outcome(r.value,spec)}>{outcome(r.value,spec)}</span></td>}</tr>)}</tbody></table></div>:<p className="mb-help">No game results available.</p>}</section>
   </div>
   <aside className="pd-context"><section className="pd-card"><div className="pd-card-title"><h3>Matchup context</h3></div><div className="pd-context-row"><span>Injury status</span><strong>{injury??'Not verified'}</strong></div><div className="pd-context-row"><span>Opponent defense{other?' · '+other.short:''}</span><strong>{grade?.text??'No comparable sample'}</strong>{grade&&<small>{grade.note}</small>}</div>{sport==='NBA'&&<div className="pd-context-row"><span>Recent playing time</span><strong>{values.length&&values.slice(0,5).some(r=>r.minutes!==undefined)?num(values.slice(0,5).reduce((a,r)=>a+(r.minutes??0),0)/values.slice(0,5).filter(r=>r.minutes!==undefined).length)+' min':'—'}</strong><small>Last 5 recorded games, not projected</small></div>}</section>
-  <section className="pd-card"><div className="pd-card-title"><h3>Data coverage</h3></div><div className="pd-context-row"><span>Historical sample</span><strong>{values.length} games</strong><small>{historyStamp?'Published '+stamp(historyStamp)+(exactAge(historyStamp,36*3600000)?'':' · older snapshot'):'Observed completed-game data when available'}</small></div><div className="pd-context-row"><span>Market source</span><strong>{bookName(platform)}</strong><small>{platform==='kalshi'?'Yes hits at or above the threshold; No below.':'Over/Under uses the exact line; equal values push.'}</small><a className="pd-source" href={sourceUrl(platform)} target="_blank" rel="noreferrer">View platform ↗</a></div></section><p className="mb-help">Historical results are not predictions. Missing data is never counted as a zero.</p></aside>
+  <section className="pd-card"><div className="pd-card-title"><h3>Data coverage</h3></div><div className="pd-context-row"><span>Historical sample</span><strong>{values.length} games{currentTeamOnly?' · current team':''}</strong><small>{historyStamp?'Published '+stamp(historyStamp)+(exactAge(historyStamp,36*3600000)?'':' · older snapshot'):'Observed completed-game data when available'}</small></div><div className="pd-context-row"><span>Market source</span><strong>{bookName(platform)}</strong><small>{platform==='kalshi'?'Yes hits at or above the threshold; No below.':'Over/Under uses the exact line; equal values push.'}</small><a className="pd-source" href={sourceUrl(platform)} target="_blank" rel="noreferrer">View platform ↗</a></div></section><p className="mb-help">Historical results are not predictions. Missing data is never counted as a zero.</p></aside>
  </div>
  </section>
 }
@@ -172,11 +176,21 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  const [roster,setRoster]=useState<RosterPlayer[]>([]),[rosterLoading,setRosterLoading]=useState(false),[history,setHistory]=useState<NBAHistory>({}),[nflRows,setNflRows]=useState<NFLHistoryRow[]>([]),[historyStamp,setHistoryStamp]=useState(''),[historyLoading,setHistoryLoading]=useState(false)
  const [otherRows,setOtherRows]=useState<Observation[]>([]),[collegeRows,setCollegeRows]=useState<NFLHistoryRow[]>([]),[otherLoading,setOtherLoading]=useState(false),[otherGameId,setOtherGameId]=useState('')
  const [marketId,setMarketId]=useState(catalog[0]?.id??''),[query,setQuery]=useState(''),[team,setTeam]=useState(''),[position,setPosition]=useState(''),[selected,setSelected]=useState(''),[limit,setLimit]=useState(24),[sort,setSort]=useState('coverage'),[onlyOffers,setOnlyOffers]=useState(false)
+ const [lineView,setLineView]=useState<'all'|LineView>('all'),[rankInjuries,setRankInjuries]=useState<InjuryData|null>(null),[rankInjuriesLoading,setRankInjuriesLoading]=useState(false)
+ const supportsRanked=mode==='props'&&(sport==='NBA'||sport==='NFL')
+ const showRanked=supportsRanked&&lineView!=='all'
  const boardState=useRef<{marketId:string;manual:string;side:BetSide;scrollY:number}|null>(null)
  const [manual,setManual]=useState(''),[side,setSide]=useState<BetSide>(platform==='kalshi'?'yes':'over'),[refresh,setRefresh]=useState(0),[now,setNow]=useState(Date.now())
  const feed=leagues[sport].find(l=>l[0]===league)??leagues[sport][0]
  const market=catalog.find(x=>x.id===marketId)??catalog[0]
  useEffect(()=>{const t=setInterval(()=>setNow(Date.now()),15000);return()=>clearInterval(t)},[])
+ useEffect(()=>{
+  if(!showRanked||(sport!=='NBA'&&sport!=='NFL'))return
+  let active=true;setRankInjuries(null)
+  const load=()=>{setRankInjuriesLoading(true);void loadInjuryReport(sport).then(d=>{if(active)setRankInjuries(d)}).catch(()=>{if(active)setRankInjuries(null)}).finally(()=>{if(active)setRankInjuriesLoading(false)})}
+  load();const t=setInterval(load,5*60000)
+  return()=>{active=false;clearInterval(t)}
+ },[showRanked,sport,refresh])
  useEffect(()=>{const c=new AbortController();let active=true;setGames([]);setLoadState('Loading schedule…')
  void (async()=>{try{const data=await getJSON<unknown>(endpoint+feed[1]+'/scoreboard?dates='+day.replaceAll('-','')+'&limit=500',c.signal);if(!active)return
  const g=normalizeEvents(data,feed[0],feed[1]).sort((a,b)=>a.date.localeCompare(b.date));setGames(g);setGameId(id=>g.some(x=>x.id===id)?id:'');setLoadState(g.length?'':'No games on this date.')
@@ -195,7 +209,7 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  const slate=useMemo(()=>games.filter(g=>!gameId||g.id===gameId),[games,gameId])
  const rosterGames=useMemo(()=>slate.filter(g=>g.state==='pre'&&Date.parse(g.date)>now),[slate,now])
  const teamKey=[...new Set(rosterGames.flatMap(g=>g.participants.map(t=>t.id)))].sort().join('|')
- useEffect(()=>{setRoster([]);if(mode!=='props'||!teamKey||['TENNIS','MMA'].includes(sport))return;let active=true;const c=new AbortController();setRosterLoading(true)
+ useEffect(()=>{setRoster([]);if(mode!=='props'||!teamKey||['TENNIS','MMA'].includes(sport)){setRosterLoading(false);return;}let active=true;const c=new AbortController();setRosterLoading(true)
  void (async()=>{let entries:RosterPlayer[]=[];const teams=[...new Map(rosterGames.flatMap(g=>g.participants).map(t=>[t.id,t])).values()]
  try{if(sport==='NBA'||sport==='NFL'){const d=await getJSON<any>('/edgeiq-current-rosters.json',c.signal);if(d.schemaVersion===1&&exactAge(d.generatedAt,18*3600000))entries=Object.entries(d[sport]??{}).flatMap(([id,raw])=>{const p=raw as any;return p.name&&p.teamId?[{id,name:p.name,teamId:String(p.teamId),team:p.teamName??p.team??'',position:p.position??''}]:[]})}}catch{}
  const missing=teams.filter(t=>!entries.some(p=>p.teamId===t.id))
@@ -230,16 +244,77 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  const filtered=entries.filter(p=>!!market&&(p.offers.some(o=>o.marketId===market.id)||!onlyOffers&&canResearch(p,market,sport))&&(!query||clean(p.name+' '+p.team+' '+p.position).includes(clean(query)))&&(!team||p.teamId===team)&&(!position||p.position===position))
  .sort((a,b)=>{if(sort==='name')return a.name.localeCompare(b.name);if(sort==='hits'&&spec){const ar=summarize(evidence.get(a.key)??[],10,spec).rate??-1,br=summarize(evidence.get(b.key)??[],10,spec).rate??-1;if(br!==ar)return br-ar}
  const offerCount=(p:Player)=>p.offers.filter(o=>o.marketId===market?.id).length;return Number(offerCount(b)>0)-Number(offerCount(a)>0)||Math.min(10,(evidence.get(b.key)??[]).length)-Math.min(10,(evidence.get(a.key)??[]).length)||a.name.localeCompare(b.name)})
+ const rankedHistoryFresh=!!historyStamp&&exactAge(historyStamp,36*3600000)
+ const injuriesReady=!!rankInjuries?.available&&exactAge(rankInjuries.checkedAt,2*3600000)
+ const rankedLines=useMemo(()=>{
+  if(!showRanked||(sport!=='NBA'&&sport!=='NFL')||!rankedHistoryFresh||!injuriesReady||!rankInjuries)return []
+  const candidates:LineCandidate[]=[],nbaRanks=new Map<string,ReturnType<typeof buildDefenseRankings>>(),nflRanks=new Map<string,ReturnType<typeof nflPositionAllowance>>()
+  const nbaBefore:NBAHistory=sport==='NBA'?Object.fromEntries(Object.entries(history).map(([id,rows])=>[id,rows.filter(r=>Date.parse(r.date)<now)])):{}
+  const nflBefore=sport==='NFL'?nflRows.filter(r=>Date.parse(r.date)<now):[]
+  const nflByPlayer=new Map<string,NFLHistoryRow[]>()
+  for(const r of nflBefore){const list=nflByPlayer.get(r.playerId)??[];list.push(r);nflByPlayer.set(r.playerId,list)}
+  for(const p of entries){
+   if(!p.id||!p.teamId||!p.offers.length||p.game.state!=='pre'||Date.parse(p.game.date)<=now)continue
+   const playerTeam=teamFor(sport,p.team),opponent=p.game.participants.find(t=>t.id!==p.teamId)
+   if(!playerTeam||!opponent||!p.game.participants.some(t=>t.id===p.teamId))continue
+   const injury=findInjury(rankInjuries.injuries,p.id,p.name,p.team,p.teamId)
+   if(shouldExcludeInjury(injury))continue
+   const sameTeam=(name:string|undefined)=>!!name&&teamFor(sport,name)?.code===playerTeam.code
+   const ownNBA:NBAHistory={[p.id]:(nbaBefore[p.id]??[]).filter(r=>sameTeam(r.team))}
+   const ownNFL=(nflByPlayer.get(p.id)??[]).filter(r=>sameTeam(r.team))
+   const valuesByMarket=new Map<string,GameValue[]>()
+   for(const offer of p.offers){
+    const def=catalog.find(m=>m.id===offer.marketId)
+    if(!def||def.kind==='event'||!def.history||!canResearch(p,def,sport))continue
+    let values=valuesByMarket.get(def.id)
+    if(!values){values=recordsFor(p,def,ownNBA,ownNFL,sport,now);valuesByMarket.set(def.id,values)}
+    if(values.length<10)continue
+    const high=offer.side==='over'||offer.side==='yes'
+    let matchup:MatchupEvidence|undefined
+    const direction=(percentile:number):MatchupEvidence['support']=>{
+     const relative=high?percentile:1-percentile
+     return relative>=.6?'supporting':relative<=.2?'challenging':'neutral'
+    }
+    if(sport==='NBA'){
+     let ranks=nbaRanks.get(def.history)
+     if(!ranks){ranks=buildDefenseRankings(nbaBefore,def.history,0,'over');nbaRanks.set(def.history,ranks)}
+     const g=matchupGrade(Object.values(ranks.byPosition).flat(),opponent.name,p.position)
+     if(g){const percentile={A:.9,B:.7,C:.5,D:.3,F:.1}[g.grade];matchup={label:opponent.short+' vs '+g.position+': '+g.value+' allowed/appearance',support:direction(percentile??.5)}}
+    }else{
+     const category=NFL_TOP_PROP_CATEGORIES.find(c=>c===def.history),pos=nflPosition(p.position)
+     if(category&&pos){
+      const key=category+'|'+pos
+      let ranks=nflRanks.get(key)
+      if(!ranks){ranks=nflPositionAllowance(nflBefore,category,pos);nflRanks.set(key,ranks)}
+      const match=ranks.find(r=>r.team===teamName('NFL',opponent.name))
+      if(match&&ranks.length>=10){
+       const lower=ranks.filter(r=>r.value<match.value).length,tied=ranks.filter(r=>r.value===match.value).length
+       const percentile=(lower+(tied-1)/2)/(ranks.length-1)
+       matchup={label:opponent.short+' vs '+pos+': '+match.value.toFixed(1)+' allowed/game',support:direction(percentile)}
+      }
+     }
+    }
+    candidates.push({playerKey:p.key,playerName:p.name,team:p.team,position:p.position,opponent:opponent.short||opponent.name,gameId:p.game.id,gameTime:p.game.date,offer,market:def,values,headToHead:headToHead(values,sport,opponent.name),injuryRisk:false,matchup})
+   }
+  }
+  return rankResearchLines(candidates,platform,lineView,now)
+ },[showRanked,lineView,sport,rankedHistoryFresh,injuriesReady,rankInjuries,entries,history,nflRows,catalog,platform,now])
  const current=entries.find(p=>p.key===selected)
+ const currentTeamDetail=showRanked&&current?.id&&market&&(sport==='NBA'||sport==='NFL')?(()=>{
+  const id=current.id!,identity=teamFor(sport,current.team)
+  const sameTeam=(name:string|undefined)=>!!identity&&!!name&&teamFor(sport,name)?.code===identity.code
+  return recordsFor(current,market,{[id]:(history[id]??[]).filter(r=>sameTeam(r.team))},nflRows.filter(r=>r.playerId===id&&sameTeam(r.team)),sport,now)
+ })():null
  const setMatch=(id:string)=>{setGameId(id);onSaveResearch(null);setSelected('');setTeam('');setPosition('');setLimit(24)}
  const changeMarket=(id:string)=>{setMarketId(id);onSaveResearch(null);setManual('');const m=catalog.find(x=>x.id===id);setSide(platform==='kalshi'||m?.kind==='binary'?'yes':'over');setSelected('');setLimit(24)}
  const openPlayer=(p:Player)=>{boardState.current={marketId,manual,side,scrollY:window.scrollY};if(!manual&&market?.kind==='number'){const line=uniqueQuotedLine(p.offers,market.id);if(line!==null)setManual(String(line))}setSelected(p.key);window.scrollTo({top:0,behavior:'instant'})}
+ const openRanked=(line:RankedLine)=>{const p=entries.find(x=>x.key===line.playerKey&&x.game.id===line.gameId);if(!p)return;boardState.current={marketId,manual,side,scrollY:window.scrollY};setMarketId(line.market.id);setManual(String(line.spec.line));setSide(line.spec.side);setSelected(p.key);window.scrollTo({top:0,behavior:'instant'})}
  const backToPlayers=()=>{const saved=boardState.current;boardState.current=null;setSelected('');onSaveResearch(null);if(saved){setMarketId(saved.marketId);setManual(saved.manual);setSide(saved.side);requestAnimationFrame(()=>window.scrollTo({top:saved.scrollY,behavior:'instant'}))}else window.scrollTo({top:0,behavior:'instant'})}
  const detailMarket=(id:string)=>{if(id===marketId)return;setMarketId(id);const m=catalog.find(x=>x.id===id),line=m?.kind==='number'&&current?uniqueQuotedLine(current.offers,id):null;setManual(line===null?'':String(line));setSide(platform==='kalshi'||m?.kind==='binary'?'yes':'over');onSaveResearch(null)}
  const useOffer=(q:MarketOffer)=>{if(q.line!==null){setManual(String(q.line));setSide(q.side as BetSide)}else if(q.side==='yes'||q.side==='no')setSide(q.side)}
  const refreshAll=()=>{setNow(Date.now());setRefresh(n=>n+1)}
- const matchCount=mode==='games'?offers.length:offers.filter(o=>o.marketId===market?.id).length
- if(mode==='props'&&current&&market)return <PlayerDetail key={current.key} player={current} market={market} catalog={catalog.filter(m=>m.id===market.id||current.offers.some(o=>o.marketId===m.id)||canResearch(current,m,sport))} spec={spec} values={evidence.get(current.key)??[]} sport={sport} history={history} nfl={nflRows} loading={historyLoading||otherLoading} platform={platform} manual={manual} side={side} onMarket={detailMarket} onManual={setManual} onSide={setSide} onOffer={useOffer} onBack={backToPlayers} onSaveResearch={onSaveResearch} historyStamp={historyStamp}/>
+ const matchCount=mode==='games'||showRanked?offers.length:offers.filter(o=>o.marketId===market?.id).length
+ if(mode==='props'&&current&&market)return <PlayerDetail key={current.key} player={current} market={market} catalog={catalog.filter(m=>m.id===market.id||current.offers.some(o=>o.marketId===m.id)||canResearch(current,m,sport))} spec={spec} values={currentTeamDetail??evidence.get(current.key)??[]} sport={sport} history={history} nfl={nflRows} loading={historyLoading||otherLoading} platform={platform} manual={manual} side={side} onMarket={detailMarket} onManual={setManual} onSide={setSide} onOffer={useOffer} onBack={backToPlayers} onSaveResearch={onSaveResearch} historyStamp={historyStamp}/>
  return <div className="mb-workspace">
  <div className="mb-title"><div><h1>{sportLabel(sport)} {mode==='props'?'player props':'game lines'}</h1><p>{mode==='props'?'Find a player, select a market and review their recent results.':'Choose a matchup to see available winner, spread and total quotes.'}</p></div><button className="mb-secondary" onClick={refreshAll}>↻ Refresh</button></div>
  <section className="mb-panel mb-games"><div className="mb-panel-head"><h2>Games</h2><div className="mb-date"><button aria-label="Previous day" onClick={()=>{setDay(shiftDay(day,-1));setMatch('')}}>‹</button><input type="date" aria-label="Schedule date (Eastern Time)" value={day} onChange={e=>{if(e.target.value){setDay(e.target.value);setMatch('')}}}/><button aria-label="Next day" onClick={()=>{setDay(shiftDay(day,1));setMatch('')}}>›</button></div></div>
@@ -247,6 +322,8 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  <div className="mb-slate"><button type="button" className={'mb-match mb-all '+(!gameId?'chosen':'')} aria-pressed={!gameId} onClick={()=>setMatch('')}><strong>All games</strong><small>{games.length} matchups</small></button>{games.map(g=><Matchup key={g.id} game={g} selected={gameId===g.id} onClick={()=>setMatch(g.id)}/>)}</div>{loadState&&<p className="mb-help" role="status">{loadState}</p>}</section>
  <div className="mb-feed"><span className={'mb-dot '+(matchCount?'active':'')}/><span><strong>{!oddsLoaded?'Checking prices':matchCount?matchCount+' current prices':'No current prices'}</strong> · {bookName(platform)}{platform==='kalshi'?' Yes/No contracts':' sportsbook odds'}</span><a href={sourceUrl(platform)} target="_blank" rel="noreferrer">View {bookName(platform)} ↗</a></div>
  {mode==='games'?<section className="mb-panel mb-game-lines"><h2>Game markets</h2>{slate.length?slate.map(g=><article key={g.id} className="mb-game-line"><h3>{g.participants.map(t=>t.name).join(' vs ')}</h3><small>{clock(g.date)} ET · {g.status}</small>{offers.some(o=>o.gameId===g.id)?<div className="mb-offers">{offers.filter(o=>o.gameId===g.id).map(o=><div className="mb-offer" key={o.id}><span>{o.participant} · {o.label} · {marketLineText(o)}</span><strong>{priceText(o)}</strong><small>{o.unit==='cents'?'Native contract':o.book??'Provider odds'}{platform==='kalshi'&&o.unit==='american'?' · provider odds':''} · {stamp(o.observedAt)}</small></div>)}</div>:<p className="mb-help">No fresh {bookName(platform)} game prices published.</p>}</article>):<div className="mb-empty">Select a date with scheduled games.</div>}<p className="mb-help">Only actual, matched prices are displayed. Prices can change; confirm availability on the platform.</p></section>:<>
+ {supportsRanked&&<div className="rl-view-switch" role="group" aria-label="Player prop research view">{([['all','All props'],['favorable','Favorable lines'],['plus','+ Money']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={lineView===id} onClick={()=>setLineView(id)}>{label}</button>)}</div>}
+ {showRanked?<ResearchLines key={lineView} view={lineView} platform={platform} games={slate.filter(g=>g.state==='pre'&&Date.parse(g.date)>now)} lines={rankedLines} busy={!oddsLoaded||historyLoading||rosterLoading||rankInjuriesLoading||loadState.startsWith('Loading')} historyFresh={rankedHistoryFresh} injuriesReady={injuriesReady} quotes={offers.length} onResearch={openRanked}/>:<>
  <section className="mb-panel mb-filters"><div className="mb-panel-head"><h2>Market</h2><small>{bookName(platform)} market types</small></div>
  {catalog.length?<><div className="mb-categories" aria-label="Prop category">{catalog.map(m=><button key={m.id} aria-pressed={m.id===market?.id} onClick={()=>changeMarket(m.id)} className={m.id===market?.id?'chosen':''}>{m.label}</button>)}</div>
  <div className="mb-research-controls">
@@ -266,6 +343,7 @@ export default function MarketBoard({sport,platform,mode,onSaveResearch}:Props){
  {!filtered.length&&<div className="mb-empty"><strong>{rosterLoading||loadState.startsWith('Loading')?'Loading available players…':onlyOffers?'No current quotes match your filters.':games.length?'No players match this market or available roster.':'No games available.'}</strong><p>{onlyOffers?'Turn off Quoted only to explore historical research.':games.length?'Try changing the game, market or filters.':'Choose a different date or refresh the schedule.'}</p></div>}
  </div>{filtered.length>limit&&<button className="mb-more" type="button" onClick={()=>setLimit(n=>n+24)}>Show more players ({filtered.length-limit} remaining)</button>}
  <p className="mb-help mb-table-foot">A dash means there is no complete sample or line. Players without prices are historical research only; roster inclusion is not a confirmed lineup.</p></section>
+ </>}
  </>}
  <div className="mb-disclosure">Market categories are documented by {bookName(platform)}, but offerings vary by event, league, location and time. EDGEIQ does not accept wagers. Historical results do not guarantee future outcomes.</div>
  </div>
