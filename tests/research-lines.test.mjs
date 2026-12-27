@@ -55,3 +55,39 @@ test('one strongest supported line per player per game, strongest form first',()
  const ranked=rankResearchLines([p,stronger],'hardrock','plus',now)
  assert.equal(ranked.length,1);assert.equal(ranked[0].offer.id,'second')
 })
+
+
+import {benchmarkSpecs,rankReferenceLines} from '../src/analytics/researchLines.ts'
+test('reference is fixed from earlier observed production; recent results do not set it',()=>{
+ const p=candidate({candidate:{values:values([30,31,32,33,34,21,21,21,21,21,20,20,20,20,20])}})
+ const specs=benchmarkSpecs(p.market,'hardrock',p.values,now)
+ assert.equal(specs.length,2)
+ const changed=p.values.map((r,i)=>i<5?{...r,value:2}:r)
+ assert.deepEqual(benchmarkSpecs(p.market,'hardrock',changed,now),specs)
+ assert.equal(specs[0].spec.line,20.5)
+ assert.equal(specs[0].baselineGames,10)
+ const kalshi=benchmarkSpecs(p.market,'kalshi',p.values,now)
+ assert.equal(kalshi[0].spec.line,21)
+ assert.equal(kalshi[0].spec.side,'yes')
+})
+test('unpriced references can populate without fake market offers or odds',()=>{
+ const p=candidate({candidate:{values:values([30,31,32,33,34,21,21,21,21,21,20,20,20,20,20])}})
+ const {offer,...base}=p
+ assert.ok(offer)
+ const refs=benchmarkSpecs(base.market,'hardrock',base.values,now).map(x=>({...base,...x}))
+ const ranked=rankReferenceLines(refs,'favorable',now)
+ assert.equal(ranked.length,1)
+ assert.equal(ranked[0].last10.hits,10)
+ assert.equal('offer' in ranked[0],false)
+ assert.equal('breakeven' in ranked[0],false)
+ assert.equal(rankReferenceLines(refs,'plus',now).length,1)
+ const altered={...refs[0],spec:{...refs[0].spec,line:10.5}}
+ assert.equal(rankReferenceLines([altered],'favorable',now).length,0)
+})
+test('benchmarks reject missing samples, unrealistic tiny floor and event markets',()=>{
+ const market=marketsFor('NBA','hardrock').find(m=>m.id==='points')
+ assert.deepEqual(benchmarkSpecs(market,'hardrock',values(Array(9).fill(20)),now),[])
+ assert.deepEqual(benchmarkSpecs(market,'hardrock',values(Array(20).fill(1)),now),[])
+ const event=marketsFor('NBA','hardrock').find(m=>m.id==='first-basket')
+ assert.deepEqual(benchmarkSpecs(event,'hardrock',values(Array(20).fill(20)),now),[])
+})

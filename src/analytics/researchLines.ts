@@ -52,3 +52,52 @@ export function rankResearchLines(candidates:LineCandidate[],platform:Platform,v
  const seen=new Set<string>()
  return lines.filter(p=>{const key=p.gameId+'|'+p.playerKey;if(seen.has(key))return false;seen.add(key);return true})
 }
+
+
+// A benchmark is an explicitly unpriced research reference, never a MarketOffer.
+// Fix the threshold from earlier observed production before examining recent form.
+export type ReferenceCandidate=Omit<LineCandidate,'offer'>&{spec:LineSpec;baselineGames:number;rosterUnconfirmed?:true}
+export type RankedReferenceLine=ReferenceCandidate&{last5:Sample;last10:Sample;last20:Sample;h2h:Sample}
+export type ResearchTarget=Pick<RankedLine,'playerKey'|'gameId'|'market'|'spec'>
+const benchmarkFloors:Record<string,number>={
+ points:8.5,rebounds:3.5,assists:2.5,threes:1.5,pra:14.5,pr:11.5,pa:11.5,steals:.5,blocks:.5,sb:1.5,'free-throws':1.5,
+ 'pass-yds':125.5,'pass-td':.5,'pass-attempts':19.5,interceptions:.5,completions:12.5,
+ 'rush-yds':14.5,'rush-attempts':4.5,'rec-yds':19.5,receptions:1.5,'rush-rec':19.5,sacks:.5,'field-goals':.5
+}
+export function benchmarkSpecs(market:Market,platform:Platform,values:GameValue[],now:number):{spec:LineSpec;baselineGames:number}[]{
+ if(market.kind!=='number'||!market.history||!market.sources.includes(platform)||!(market.id in benchmarkFloors))return []
+ const rows=observations(values,now)
+ if(rows.length<10)return []
+ // Use up to 15 older appearances, excluding the newest five; never search
+ // the alternate-line ladder for a threshold that maximizes the hit count.
+ const baseline=rows.slice(5,20).map(r=>r.value)
+ if(baseline.length<5)return []
+ const sorted=[...baseline].sort((a,b)=>a-b),mid=Math.floor(sorted.length/2)
+ const median=sorted.length%2?sorted[mid]:(sorted[mid-1]+sorted[mid])/2
+ const mean=baseline.reduce((a,b)=>a+b,0)/baseline.length
+ const line=Math.floor((median+mean)/2)+.5
+ if(line<benchmarkFloors[market.id]!)return []
+ if(platform==='kalshi'){
+  // The documented Kalshi numeric markets here are integer counting stats.
+  return (['yes','no'] as const).map(side=>({spec:{platform,side,line:Math.ceil(line)},baselineGames:baseline.length}))
+ }
+ return (['over','under'] as const).map(side=>({spec:{platform,side,line},baselineGames:baseline.length}))
+}
+export function rankReferenceLines(candidates:ReferenceCandidate[],view:LineView,now:number):RankedReferenceLine[]{
+ const lines:RankedReferenceLine[]=[]
+ for(const c of candidates){
+  const gameTime=Date.parse(c.gameTime)
+  if(!c.playerKey||!c.team||!c.opponent||c.injuryRisk||!Number.isFinite(gameTime)||gameTime<=now)continue
+  const calculated=benchmarkSpecs(c.market,c.spec.platform,c.values,Math.min(gameTime,now)).find(x=>x.spec.line===c.spec.line&&x.spec.side===c.spec.side)
+  if(!calculated)continue
+  const rows=observations(c.values,Math.min(gameTime,now)),spec=calculated.spec
+  const last5=sample(rows,5,spec),last10=sample(rows,10,spec),last20=sample(rows,20,spec)
+  const h2h=sample(observations(c.headToHead,Math.min(gameTime,now)),10,spec)
+  if(last5.n!==5||last10.n!==10||last5.hits<(view==='favorable'?4:3)||last10.hits<(view==='favorable'?7:6))continue
+  if(h2h.n>=3&&rate(h2h)<.5||c.matchup?.support==='challenging')continue
+  lines.push({...c,...calculated,last5,last10,last20,h2h})
+ }
+ lines.sort((a,b)=>b.last10.hits-a.last10.hits||b.last5.hits-a.last5.hits||support(b.matchup)-support(a.matchup)||(b.h2h.n>=3?rate(b.h2h):0)-(a.h2h.n>=3?rate(a.h2h):0)||rate(b.last20)-rate(a.last20)||a.playerName.localeCompare(b.playerName)||a.market.id.localeCompare(b.market.id))
+ const seen=new Set<string>()
+ return lines.filter(p=>{const key=p.gameId+'|'+p.playerKey;if(seen.has(key))return false;seen.add(key);return true})
+}
